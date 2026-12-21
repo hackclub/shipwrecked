@@ -16,7 +16,6 @@ export async function GET(request: Request) {
     console.log('Fetching all projects for gallery...');
 
     // Check if user is admin to determine tag exposure
-    const isAdmin = session.user.role === 'Admin' || session.user.isAdmin === true;
 
     // Get experience mode and challenge tags from query params for server-side filtering
     const { searchParams } = new URL(request.url);

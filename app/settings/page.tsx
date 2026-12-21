@@ -84,12 +84,12 @@ function getRoleBadgeStyle(role: string) {
 
 // Content component that will be wrapped in Suspense
 function SettingsContent() {
-  const { data: session, status, update } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
   const [isRequestingVerification, setIsRequestingVerification] = useState(false);
   const [isConnectingSlack, setIsConnectingSlack] = useState(false);
   const [userData, setUserData] = useState<UserData | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [, setIsLoading] = useState(true);
   const [identityStatus, setIdentityStatus] = useState('not_verified');
 
   // Fetch fresh user data directly from the server

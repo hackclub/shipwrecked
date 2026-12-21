@@ -45,7 +45,7 @@ const schema = z.object({
 
 type Data = Record<string, FormDataEntryValue | FormDataEntryValue[]>;
 
-export type EntryData = Record<string, string | number | string[]>;
+type EntryData = Record<string, string | number | string[]>;
 
 export type FormSave = {
   errors: Record<string, Array<string>> | undefined;

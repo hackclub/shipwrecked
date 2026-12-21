@@ -5,7 +5,7 @@ import metrics from '@/metrics';
 // Global variable to track if service is running
 let isServiceRunning = false;
 
-export class StatsService {
+class StatsService {
   private static instance: StatsService | null = null;
   private intervalId: NodeJS.Timeout | null = null;
 
@@ -80,10 +80,4 @@ export class StatsService {
 export async function startStatsService() {
   const service = StatsService.getInstance();
   await service.start();
-}
-
-// Export a function to stop the service
-export function stopStatsService() {
-  const service = StatsService.getInstance();
-  service.stop();
 }

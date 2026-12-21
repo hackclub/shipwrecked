@@ -6,7 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { NextAuthOptions } from 'next-auth';
 import { randomBytes } from 'crypto';
 import metrics from '@/metrics';
-import { sendAuthEmail, sendNotificationEmail } from '@/lib/loops';
+import { sendAuthEmail } from '@/lib/loops';
 import { AdapterUser } from 'next-auth/adapters';
 
 const adapter = {
@@ -285,7 +285,7 @@ export const opts: NextAuthOptions = {
           const datetime = `[${date.getDate()}/${date.getMonth()}/${date.getFullYear()} - ${date.getHours()}:${date.getMinutes()}] `;
           await sendAuthEmail(email, host, url, datetime);
           metrics.increment('success.send_auth_email', 1);
-        } catch (err) {
+        } catch {
           metrics.increment('errors.send_auth_email', 1);
         }
       },

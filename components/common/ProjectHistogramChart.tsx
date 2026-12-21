@@ -2,13 +2,6 @@
 
 import { useHistogramAnalysis } from '@/hooks/useProjectClassification';
 
-interface HistogramBin {
-  min: number;
-  max: number;
-  count: number;
-  projects: string[];
-}
-
 interface ProjectHistogramChartProps {
   className?: string;
 }

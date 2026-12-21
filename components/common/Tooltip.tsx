@@ -29,7 +29,6 @@ const Tooltip: React.FC<TooltipProps> = ({
     const rect = tooltip.getBoundingClientRect();
     const viewportHeight = window.innerHeight;
     const viewportWidth = window.innerWidth;
-    const scrollY = window.scrollY;
 
     // Default to top position
     let newPosition: 'top' | 'right' | 'bottom' | 'left' = 'top';

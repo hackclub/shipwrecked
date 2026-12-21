@@ -6,7 +6,6 @@ import {
   useState,
   useEffect,
   useActionState,
-  useContext,
   useMemo,
   ReactElement,
   useRef,
@@ -14,19 +13,15 @@ import {
 } from 'react';
 import type { FormSave } from '@/components/form/FormInput';
 import { Project } from '@/components/common/Project';
-import FormSelect from '@/components/form/FormSelect';
 import FormInput from '@/components/form/FormInput';
 import { useSession } from 'next-auth/react';
 import { Toaster, toast } from 'sonner';
-import ProgressBar from '@/components/common/ProgressBar';
-import MultiPartProgressBar, { ProgressSegment } from '@/components/common/MultiPartProgressBar';
+import MultiPartProgressBar from '@/components/common/MultiPartProgressBar';
 import type { ProjectType } from '../api/projects/route';
 import { useRouter } from 'next/navigation';
 import type { HackatimeProject } from '@/types/hackatime';
 import Icon from '@hackclub/icons';
 import Tooltip from '@/components/common/Tooltip';
-import Link from 'next/link';
-import Header from '@/components/common/Header';
 import ProjectStatus from '@/components/common/ProjectStatus';
 import { useIsMobile } from '@/lib/hooks';
 import ReviewSection from '@/components/common/ReviewSection';
@@ -34,8 +29,6 @@ import { ReviewModeProvider, useReviewMode } from '@/app/contexts/ReviewModeCont
 import ProjectFlagsEditor, { ProjectFlags } from '@/components/common/ProjectFlagsEditor';
 import ProjectReviewRequest from '@/components/common/ProjectReviewRequest';
 import ImageWithFallback from '@/components/common/ImageWithFallback';
-import CompleteReviewForm from '@/components/common/CompleteReviewForm';
-import ProjectMetadataWarning from '@/components/common/ProjectMetadataWarning';
 import IDPopup from '@/app/components/identity/IDPopup';
 import PendingOrders from '@/components/common/PendingOrders';
 import { useExperienceMode } from '@/lib/useExperienceMode';
@@ -185,7 +178,6 @@ function ProjectDetail({
   const isEditingAllowed = isReviewMode || !projectFlags.in_review;
 
   // Check if current user is the project owner
-  const isOwner = session?.user?.id === project.userId;
 
   // Update projectFlags when project prop changes
   useEffect(() => {
@@ -267,12 +259,7 @@ function ProjectDetail({
   };
 
   // Track the current flag changes from the editor
-  const [currentEditorFlags, setCurrentEditorFlags] = useState<ProjectFlags>(projectFlags);
-
-  // Handle changes from the flag editor
-  const handleFlagEditorChange = (flags: ProjectFlags) => {
-    setCurrentEditorFlags(flags);
-  };
+  const [, setCurrentEditorFlags] = useState<ProjectFlags>(projectFlags);
 
   // console.log(`ProjectDetail rendering: ${project.name}, hours=${projectHours}, viral=${project.viral}, shipped=${project.shipped}`);
 
@@ -552,7 +539,7 @@ export function BayWithReviewMode({
   const [loadedForUserId, setLoadedForUserId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastType, setToastType] = useState<'success' | 'error' | 'info' | 'warning'>('info');
-  const [totalHours, setTotalHours] = useState<number>(0);
+  const [, setTotalHours] = useState<number>(0);
   const [isProjectCreateModalOpen, setIsProjectCreateModalOpen] = useState<boolean>(false);
   const [isProjectEditModalOpen, setIsProjectEditModalOpen] = useState<boolean>(false);
   const [isProjectDetailModalOpen, setIsProjectDetailModalOpen] = useState<boolean>(false);
@@ -563,7 +550,7 @@ export function BayWithReviewMode({
   const [isLoadingHackatime, setIsLoadingHackatime] = useState(true);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [isDeleteConfirmModalOpen, setIsDeleteConfirmModalOpen] = useState<boolean>(false);
-  const [projectToDelete, setProjectToDelete] = useState<ProjectType | null>(null);
+  const [projectToDelete] = useState<ProjectType | null>(null);
   const isMobile = useIsMobile();
   const { isReviewMode } = useReviewMode();
   const { isIslandMode, isLoading: isExperienceModeLoading } = useExperienceMode();
@@ -604,16 +591,6 @@ export function BayWithReviewMode({
 
   // Check if user is admin
   const isAdmin = session?.user?.role === 'Admin' || session?.user?.isAdmin === true;
-
-  // Handle chat enabled change - shared function for both desktop and mobile contexts
-  const handleChatEnabledChange = (projectID: string, enabled: boolean) => {
-    // Update the project in the projects array
-    setProjects((prevProjects) =>
-      prevProjects.map((p) =>
-        p.projectID === projectID ? ({ ...p, chat_enabled: enabled } as ProjectType) : p,
-      ),
-    );
-  };
 
   // Calculate all progress metrics using centralized function with admin adjustments
   const progressMetrics = useMemo(() => {
@@ -659,11 +636,11 @@ export function BayWithReviewMode({
     [progressMetrics.totalPercentage],
   );
 
-  const [shellBalanceLoading, setShellBalanceLoading] = useState(false);
+  const [shellBalanceLoading] = useState(false);
 
   // Animation state for clamshell value and percentage
   const [animatedClamshells, setAnimatedClamshells] = useState(0);
-  const [animatedPercentage, setAnimatedPercentage] = useState(0);
+  const [, setAnimatedPercentage] = useState(0);
   const [isGlowing, setIsGlowing] = useState(false);
   const animationRef = useRef<number | null>(null);
   const lastCurrency = useRef<number>(0);
@@ -842,11 +819,6 @@ export function BayWithReviewMode({
       setProjects([...projects]);
     }
   }, [projectHours]);
-
-  const showToast = (message: string, type: 'success' | 'error' | 'info' | 'warning' = 'info') => {
-    setToastMessage(message);
-    setToastType(type);
-  };
 
   const [projectCreateState, projectCreateFormAction, projectCreatePending] = useActionState(
     (state: FormSave, payload: FormData) =>

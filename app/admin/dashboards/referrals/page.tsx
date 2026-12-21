@@ -177,7 +177,7 @@ export default function ReferralsDashboard() {
               <XAxis
                 dataKey="date"
                 tickFormatter={(dateStr) => {
-                  const [year, month, day] = String(dateStr ?? '').split('-');
+                  const [, month, day] = String(dateStr ?? '').split('-');
                   return `${month}/${day}`;
                 }}
               />

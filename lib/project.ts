@@ -1,9 +1,8 @@
 import { prisma } from '@/lib/prisma';
-import { fetchHackatimeProjects } from '@/lib/hackatime';
 import { addHackatimeProjectLink } from '@/lib/hackatime-links';
 import { clean } from '@/lib/log';
 
-export type Project = {
+type Project = {
   projectID: string;
   name: string;
   description: string;
@@ -22,7 +21,7 @@ export type ProjectInput = Omit<Project, 'projectID' | 'submitted'> & {
   hackatimeName?: string; // Keep this in the input for backward compatibility
   hackatimeProjects?: string[]; // For multiple hackatime projects
 };
-export type ProjectUpdateInput = Partial<Omit<Project, 'projectID' | 'userId' | 'submitted'>>;
+type ProjectUpdateInput = Partial<Omit<Project, 'projectID' | 'userId' | 'submitted'>>;
 
 export async function createProject(data: ProjectInput) {
   console.log('[createProject-TRACE] 1. Starting project creation with data:', {
@@ -258,29 +257,6 @@ export async function createProject(data: ProjectInput) {
     console.error('[createProject-TRACE] 13. Failed to create project in database:', clean(error));
     throw error; // Re-throw to be handled by the caller
   }
-}
-
-export async function deleteProject(projectID: string, userId: string) {
-  return prisma.project.delete({
-    where: {
-      projectID_userId: {
-        projectID,
-        userId,
-      },
-    },
-  });
-}
-
-export async function updateProject(projectID: string, userId: string, data: ProjectUpdateInput) {
-  return prisma.project.update({
-    where: {
-      projectID_userId: {
-        projectID,
-        userId,
-      },
-    },
-    data,
-  });
 }
 
 export interface ProgressMetrics {

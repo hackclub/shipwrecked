@@ -69,7 +69,7 @@ type SortOrder = 'asc' | 'desc';
 
 // Create a wrapper component that uses Suspense
 function AdminUsersContent() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const [users, setUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');

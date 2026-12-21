@@ -31,7 +31,7 @@ export const prisma = new PrismaClient({ adapter: createPrismaAdapter() }).$exte
 
         metrics.timing(metricKey, time);
         return queryResult;
-      } catch (err) {
+      } catch {
         metrics.increment(`errors.${metricKey}`, 1);
       }
       return;

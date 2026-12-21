@@ -1,11 +1,8 @@
-// const isMock = process.env.NODE_ENV === 'development';
+import * as live from './airtable';
+import * as mock from './airtable.mock';
+
 const isMock = process.env.MOCK_API === 'true';
 
-const { getRecordCount, getRecords, createRecord, updateRecord, deleteRecord } = isMock
-  ? require('./airtable.mock')
-  : require('./airtable');
-
-// Re-export individual functions for direct import
-export { getRecordCount, getRecords, createRecord, updateRecord, deleteRecord };
-
-export type { AirtableRecord } from './airtable';
+export const getRecordCount = isMock ? mock.getRecordCount : live.getRecordCount;
+export const getRecords = isMock ? mock.getRecords : live.getRecords;
+export const createRecord = isMock ? mock.createRecord : live.createRecord;

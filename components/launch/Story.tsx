@@ -7,7 +7,6 @@ import Waves from './Waves';
 import Bay from './Bay';
 import CallToAction from './CallToAction';
 import TriggerButton from './TriggerButton';
-import ShareButton from '@/components/common/ShareButton';
 import { PrefillData } from '@/types/prefill';
 
 export const ScrollProgressContext = createContext<

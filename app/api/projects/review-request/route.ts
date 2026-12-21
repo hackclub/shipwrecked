@@ -2,7 +2,6 @@ import { prisma } from '@/lib/prisma';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { opts } from '../../auth/[...nextauth]/route';
-import type { ReviewRequestType } from '@/components/common/ProjectReviewRequest';
 import { logProjectEvent, AuditLogEventType } from '@/lib/auditLogger';
 import { clean } from '@/lib/log';
 

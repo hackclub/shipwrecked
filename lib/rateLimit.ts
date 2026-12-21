@@ -6,7 +6,7 @@ export interface RateLimitConfig {
   keyPrefix?: string; // Optional prefix for cache keys
 }
 
-export async function checkRateLimit(
+async function checkRateLimit(
   config: RateLimitConfig,
 ): Promise<{ limited: boolean; remaining: number }> {
   const key = config.keyPrefix || 'rate_limit:global';

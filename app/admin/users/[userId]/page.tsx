@@ -2,7 +2,6 @@
 
 import { useState, useEffect, use } from 'react';
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { toast, Toaster } from 'sonner';
 import {
@@ -74,8 +73,7 @@ interface User {
 
 export default function UserDetail({ params }: { params: Promise<{ userId: string }> }) {
   const { userId } = use(params);
-  const { data: session, status } = useSession();
-  const router = useRouter();
+  const { status } = useSession();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);

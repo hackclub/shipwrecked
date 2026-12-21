@@ -88,7 +88,7 @@ export async function PATCH(request: NextRequest) {
     // Create a transaction to update both project flags and hackatime link overrides
     const updatedProject = await prisma.$transaction(async (prismaClient) => {
       // 1. Update the project
-      const updated = await prismaClient.project.update({
+      await prismaClient.project.update({
         where: {
           projectID: body.projectID,
         },

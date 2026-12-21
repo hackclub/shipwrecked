@@ -67,7 +67,7 @@ interface User {
 }
 
 export default function AuditLogsPage() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -80,7 +80,6 @@ export default function AuditLogsPage() {
     eventType: '',
     userId: '',
   });
-  const [searchTerm, setSearchTerm] = useState('');
 
   // Fetch audit logs based on current filters and pagination
   const fetchAuditLogs = async () => {
@@ -275,8 +274,6 @@ export default function AuditLogsPage() {
   }
 
   // Calculate pagination values
-  const totalPages = Math.ceil(pagination.total / pagination.limit);
-  const currentPage = Math.floor(pagination.offset / pagination.limit) + 1;
   const startItem = pagination.offset + 1;
   const endItem = Math.min(pagination.offset + pagination.limit, pagination.total);
 

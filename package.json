@@ -12,7 +12,8 @@
     "format:check": "oxfmt --check .",
     "typecheck": "tsc --noEmit",
     "postinstall": "bun --bun prisma generate",
-    "test": "bun test"
+    "test": "bun test",
+    "knip": "knip"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
@@ -26,10 +27,8 @@
     "@prisma/client": "^7.10.1",
     "@slack/web-api": "^8.10.0",
     "@tailwindcss/postcss": "^4.3.5",
-    "@tailwindcss/typography": "^0.5.20",
     "@types/mdx": "^2.0.14",
     "airtable": "^0.12.2",
-    "busboy": "^1.6.0",
     "dotenv": "^18.0.10",
     "groq-sdk": "^1.6.0",
     "leaflet": "^1.9.4",
@@ -55,6 +54,7 @@
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "knip": "^6.57.0",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
     "prisma": "^7.10.1",

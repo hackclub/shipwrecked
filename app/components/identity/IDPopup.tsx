@@ -2,10 +2,9 @@
 
 import { useState } from 'react';
 import Modal from '@/components/common/Modal';
-import Tooltip from '../common/Tooltip';
 
 export default function IDPopup() {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen] = useState(true);
 
   const buildAuthorizeUrl = async () => {
     const response = await fetch('/api/identity/url');

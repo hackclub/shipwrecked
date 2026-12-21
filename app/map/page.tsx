@@ -1,8 +1,6 @@
 'use client';
 
 import { useEffect, useState, Suspense } from 'react';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 import Icon from '@hackclub/icons';
 import { calculateFlightData, FlightData, sortFlights } from '@/lib/map';
 import Map from '@/components/map/Map';
@@ -31,7 +29,6 @@ async function fetchFlights() {
 }
 
 function MapInner() {
-  const { data: session, status } = useSession();
   const [flights, setFlights] = useState<FlightData[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(false);

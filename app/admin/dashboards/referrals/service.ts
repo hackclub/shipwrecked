@@ -1,7 +1,4 @@
-import { getRecords } from '@/lib/airtable/index';
 import { fetchRSVPs } from './actions';
-import { setRSVPData, getRSVPData } from './store';
-import type { AirtableRecord } from '@/lib/airtable/index';
 
 interface RSVP {
   id: string;
@@ -11,12 +8,6 @@ interface RSVP {
   referralType: string;
   referralCode: string;
   createdAt: string;
-}
-
-interface CachedData {
-  rsvps: RSVP[];
-  referralsByType: Record<string, number>;
-  timestamp: string;
 }
 
 export interface ReferralData {
@@ -41,7 +32,7 @@ export interface ReferralDataProvider {
 }
 
 // Airtable implementation
-export class AirtableReferralDataProvider implements ReferralDataProvider {
+class AirtableReferralDataProvider implements ReferralDataProvider {
   private intervalId: NodeJS.Timeout | null = null;
 
   constructor() {
@@ -244,57 +235,6 @@ export class AirtableReferralDataProvider implements ReferralDataProvider {
       console.error('Error getting RSVP data:', error);
       return [];
     }
-  }
-}
-
-// Mock implementation - this would be replaced with Airtable or other data source
-export class MockReferralDataProvider implements ReferralDataProvider {
-  async getReferralsByType(): Promise<ReferralData[]> {
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    return [
-      { name: 'Social Media', value: 20, date: '2024-03-01' },
-      { name: 'Social Media', value: 35, date: '2024-03-08' },
-      { name: 'Social Media', value: 75, date: '2024-03-15' },
-      { name: 'Email', value: 15, date: '2024-03-01' },
-      { name: 'Email', value: 30, date: '2024-03-08' },
-      { name: 'Email', value: 45, date: '2024-03-15' },
-      { name: 'Direct', value: 10, date: '2024-03-01' },
-      { name: 'Direct', value: 20, date: '2024-03-08' },
-      { name: 'Direct', value: 30, date: '2024-03-15' },
-    ];
-  }
-
-  async getReferralsByReferrer(): Promise<ReferralData[]> {
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    return [
-      { name: 'John Doe', value: 8, date: '2024-03-01' },
-      { name: 'John Doe', value: 15, date: '2024-03-08' },
-      { name: 'John Doe', value: 25, date: '2024-03-15' },
-      { name: 'Jane Smith', value: 5, date: '2024-03-01' },
-      { name: 'Jane Smith', value: 12, date: '2024-03-08' },
-      { name: 'Jane Smith', value: 20, date: '2024-03-15' },
-      { name: 'Bob Johnson', value: 3, date: '2024-03-01' },
-      { name: 'Bob Johnson', value: 8, date: '2024-03-08' },
-      { name: 'Bob Johnson', value: 15, date: '2024-03-15' },
-    ];
-  }
-
-  async getReferralsByRSVPs(): Promise<ReferralData[]> {
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    return [
-      { name: 'Total RSVPs', value: 40, date: '2024-03-01' },
-      { name: 'Total RSVPs', value: 65, date: '2024-03-08' },
-      { name: 'Total RSVPs', value: 45, date: '2024-03-15' },
-    ];
-  }
-
-  async getAllTimeTopReferrers(): Promise<ReferralData[]> {
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    return [
-      { name: 'John Doe', value: 25, date: '2024-03-15' },
-      { name: 'Jane Smith', value: 20, date: '2024-03-15' },
-      { name: 'Bob Johnson', value: 15, date: '2024-03-15' },
-    ];
   }
 }
 

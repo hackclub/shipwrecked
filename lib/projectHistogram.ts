@@ -128,7 +128,7 @@ function generateHistogramBins(hoursData: ProjectHoursData[]): HistogramBin[] {
 /**
  * Analyze all projects and generate histogram data
  */
-export async function generateProjectHistogramAnalysis(): Promise<HistogramAnalysis> {
+async function generateProjectHistogramAnalysis(): Promise<HistogramAnalysis> {
   console.log('🔍 Starting project histogram analysis...');
 
   try {
@@ -313,19 +313,4 @@ export async function classifyProjectHours(projectHours: number): Promise<{
     isOutlier,
     description,
   };
-}
-
-/**
- * Initialize histogram analysis on startup
- */
-export async function initializeProjectHistogramAnalysis(): Promise<void> {
-  console.log('🚀 Initializing project histogram analysis on startup...');
-
-  try {
-    await generateProjectHistogramAnalysis();
-    console.log('✅ Project histogram analysis initialized successfully');
-  } catch (error) {
-    console.error('❌ Failed to initialize project histogram analysis:', error);
-    // Don't throw - let the app start even if histogram analysis fails
-  }
 }

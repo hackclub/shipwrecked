@@ -30,7 +30,7 @@ interface MultiPartProgressBarProps {
 }
 
 // Calculate progress segments from raw data
-export function calculateProgressSegmentsFromData({
+function calculateProgressSegmentsFromData({
   projects,
   progressMetrics,
 }: {

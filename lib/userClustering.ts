@@ -216,7 +216,7 @@ function categorizeUsers(userMetrics: UserMetrics[]): {
 /**
  * Analyze all users and generate clustering data
  */
-export async function generateUserClusterAnalysis(): Promise<UserClusterAnalysis> {
+async function generateUserClusterAnalysis(): Promise<UserClusterAnalysis> {
   console.log('🔍 Starting user cluster analysis...');
 
   try {
@@ -458,19 +458,4 @@ export async function classifyUser(userId: string): Promise<{
     },
     description: descriptions[category],
   };
-}
-
-/**
- * Initialize user cluster analysis on startup
- */
-export async function initializeUserClusterAnalysis(): Promise<void> {
-  console.log('🚀 Initializing user cluster analysis on startup...');
-
-  try {
-    await generateUserClusterAnalysis();
-    console.log('✅ User cluster analysis initialized successfully');
-  } catch (error) {
-    console.error('❌ Failed to initialize user cluster analysis:', error);
-    // Don't throw - let the app start even if user analysis fails
-  }
 }

@@ -82,6 +82,7 @@ bun install --frozen-lockfile
 bun run dev
 bun run lint
 bun run format:check
+bun run knip
 bun test
 bun audit
 bun run build

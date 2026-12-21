@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   const { to, name, content, reviewer, slackId } = await req.json();
-  let emailStatus = 'pending';
+  let emailStatus: string;
   const slackStatus = 'not sent';
   const slackError = null;
 

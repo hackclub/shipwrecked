@@ -5,7 +5,7 @@ import MultiPartProgressBar, { ProgressSegment } from './MultiPartProgressBar';
 
 export default function MultiPartProgressBarExample() {
   // Example: Progress bar showing project hours with color-coded segments
-  const [projectHours, setProjectHours] = useState<ProgressSegment[]>([
+  const [projectHours] = useState<ProgressSegment[]>([
     {
       value: 15,
       color: '#10b981', // Green
@@ -33,7 +33,7 @@ export default function MultiPartProgressBarExample() {
   ]);
 
   // Example: Progress bar showing a comparison between goal and actual progress
-  const [progressData, setProgressData] = useState<ProgressSegment[]>([
+  const [progressData] = useState<ProgressSegment[]>([
     {
       value: 35,
       color: '#ef4444', // Red
@@ -53,7 +53,7 @@ export default function MultiPartProgressBarExample() {
   ]);
 
   // Example: Progress bar with multiple small segments
-  const [detailedProgress, setDetailedProgress] = useState<ProgressSegment[]>([
+  const [detailedProgress] = useState<ProgressSegment[]>([
     { value: 10, color: '#ef4444', label: 'Project A', tooltip: 'Project A: 10 hours' },
     { value: 15, color: '#f59e0b', label: 'Project B', tooltip: 'Project B: 15 hours' },
     { value: 12, color: '#10b981', label: 'Project C', tooltip: 'Project C: 12 hours' },

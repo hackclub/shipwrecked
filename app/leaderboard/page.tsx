@@ -1,18 +1,12 @@
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';
-import Link from 'next/link';
 import { Toaster } from 'sonner';
-import UserCategoryDisplay from '@/components/common/UserCategoryDisplay';
-import {
-  calculateProgressMetrics,
-  getProjectHackatimeHours,
-  ProgressMetrics,
-} from '@/app/bay/page';
+import { calculateProgressMetrics } from '@/app/bay/page';
 import { ProjectType } from '@/app/api/projects/route';
 import { SessionWrapper } from '../bay/layout';
 import { SessionProvider, useSession } from 'next-auth/react';
-import MultiPartProgressBar, { ProgressSegment } from '@/components/common/MultiPartProgressBar';
+import MultiPartProgressBar from '@/components/common/MultiPartProgressBar';
 import Tooltip from '@/components/common/Tooltip';
 import Modal from '@/components/common/Modal';
 
@@ -24,12 +18,6 @@ enum UserStatus {
   L1 = 'L1',
   L2 = 'L2',
   FraudSuspect = 'FraudSuspect',
-}
-
-enum UserRole {
-  User = 'User',
-  Reviewer = 'Reviewer',
-  Admin = 'Admin',
 }
 
 interface User {
@@ -66,7 +54,7 @@ function LeaderboardContent() {
   const [sortField, setSortField] = useState<SortField>('default');
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
   const [isProgressModalOpen, setIsProgressModalOpen] = useState(false);
-  const [progressData, setProgressData] = useState<Record<string, unknown>>({});
+  const [, setProgressData] = useState<Record<string, unknown>>({});
   const { data: session } = useSession();
 
   useEffect(() => {

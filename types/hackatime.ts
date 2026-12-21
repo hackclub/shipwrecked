@@ -18,7 +18,7 @@ export interface HackatimeLanguage {
   digital: string;
 }
 
-export interface HackatimeStatsData {
+interface HackatimeStatsData {
   username: string;
   user_id: string;
   is_coding_activity_visible: boolean;
@@ -38,33 +38,10 @@ export interface HackatimeStatsLanguageData extends HackatimeStatsData {
   languages: Array<HackatimeLanguage>;
 }
 
-export interface HackatimeStats {
-  data: HackatimeStatsData;
-}
-
-export interface HackatimeStatsProjectData extends HackatimeStatsData {
+interface HackatimeStatsProjectData extends HackatimeStatsData {
   projects: Array<HackatimeProject>;
 }
 
 export interface HackatimeStatsProject {
   data: HackatimeStatsProjectData;
-}
-
-export interface HacaktimeMostRecentHeartbeat {
-  has_heartbeat: boolean;
-  heartbeat: unknown;
-}
-
-export interface HackatimeTrustData {
-  trust_level: string;
-  suspected: boolean;
-  banned: boolean;
-  admin_level: string;
-  stats: {
-    total_heartbeats: number;
-    total_coding_time: number;
-    languages_used: number;
-    projects_worked_on: number;
-    days_active: number;
-  };
 }

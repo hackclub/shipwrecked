@@ -18,7 +18,7 @@ function toGeographic(cartesian: { x: number; y: number; z: number }): LatLng {
   return latLng(toDegrees(Math.asin(cartesian.z)), toDegrees(Math.atan2(cartesian.y, cartesian.x)));
 }
 
-export function getIntermediatePoint(p1: LatLng, p2: LatLng, fraction: number): LatLng {
+function getIntermediatePoint(p1: LatLng, p2: LatLng, fraction: number): LatLng {
   const v1 = toCartesian(p1);
   const v2 = toCartesian(p2);
 
@@ -66,7 +66,7 @@ export function generateGreatCirclePoints(
   return points;
 }
 
-export function getBezierPoint(p0: LatLng, p1: LatLng, p2: LatLng, t: number): LatLng {
+function getBezierPoint(p0: LatLng, p1: LatLng, p2: LatLng, t: number): LatLng {
   const oneMinusT = 1 - t;
   const t2 = t * t;
   const oneMinusT2 = oneMinusT * oneMinusT;

@@ -1,8 +1,4 @@
-import {
-  fetchHackatimeProjects,
-  lookupHackatimeIdByEmail,
-  lookupHackatimeIdBySlack,
-} from '@/lib/hackatime';
+import { fetchHackatimeProjects } from '@/lib/hackatime';
 import { prisma } from '@/lib/prisma';
 import { requireUserSession } from '@/lib/requireUserSession';
 

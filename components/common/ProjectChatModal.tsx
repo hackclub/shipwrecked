@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useSession } from 'next-auth/react';
-import Icon from '@hackclub/icons';
 
 interface ChatMessage {
   id: string;
@@ -102,7 +101,7 @@ export default function ProjectChatModal({
         const err = await res.json().catch(() => ({}));
         showToast && showToast(err.error || 'Failed to delete message', 'error');
       }
-    } catch (e) {
+    } catch {
       showToast && showToast('Failed to delete message', 'error');
     }
   };
@@ -319,7 +318,6 @@ export default function ProjectChatModal({
       input.onchange = async () => {
         const file = input.files?.[0];
         if (!file) return;
-        const type = file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png';
         setIsUploading(true);
         try {
           // Stream upload to temporary endpoint which returns a temporary URL

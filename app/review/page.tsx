@@ -2,9 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 import { toast, Toaster } from 'sonner';
-import Link from 'next/link';
 import Icon from '@hackclub/icons';
 import { ReviewModeProvider, useReviewMode } from '../contexts/ReviewModeContext';
 import ProjectStatus from '@/components/common/ProjectStatus';
@@ -42,49 +40,6 @@ function Loading() {
       <div className="relative flex items-center justify-center h-full">
         <div className="text-center">
           <p className="text-5xl md:text-6xl font-serif mb-6 text-white font-bold">Loading...</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function AccessDeniedHaiku() {
-  const router = useRouter();
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    // Start fade-in after mount
-    const fadeTimer = setTimeout(() => setVisible(true), 10);
-    // Redirect after 5 seconds
-    const redirectTimer = setTimeout(() => {
-      router.push('/bay/login');
-    }, 5000);
-    return () => {
-      clearTimeout(fadeTimer);
-      clearTimeout(redirectTimer);
-    };
-  }, [router]);
-
-  return (
-    <div className="fixed inset-0 bg-[url(/bay.webp)] bg-cover bg-center">
-      <div className="relative flex items-center justify-center h-full">
-        <div
-          style={{
-            opacity: visible ? 1 : 0,
-            transition: 'opacity 4s ease-in',
-            display: 'inline-block',
-          }}
-          className="text-center"
-        >
-          <p className="text-5xl md:text-6xl font-serif mb-6 text-white font-bold">
-            Stranded on the shore,
-          </p>
-          <p className="text-5xl md:text-6xl font-serif mb-6 text-white font-bold">
-            Treasure lies beyond the waves,
-          </p>
-          <p className="text-5xl md:text-6xl font-serif text-white font-bold">
-            Sign in to set sail.
-          </p>
         </div>
       </div>
     </div>
@@ -170,26 +125,6 @@ interface Project {
     hoursOverride?: number;
   }[];
   projectTags?: ProjectTag[];
-}
-
-// Helper function to check if a project would complete the project owner's 60-hour goal
-function wouldCompleteGoal(project: Project): boolean {
-  // Get the project owner's current approved hours (already calculated in API)
-  const ownerCurrentHours = project.ownerApprovedHours || 0;
-
-  // Check if user already has 60+ hours - if so, don't show final project indicators
-  if (ownerCurrentHours >= TOTAL_HOURS_GOAL) {
-    return false;
-  }
-
-  // Get the project's hours
-  const projectHours = project.rawHours || 0;
-
-  // Check if owner currently has >40 approved hours and this project has ≥15 hours
-  const ownerHasEnoughHours = ownerCurrentHours > GOAL_COMPLETION_MIN_HOURS;
-  const projectIsSignificant = projectHours >= MAX_HOURS_PER_PROJECT;
-
-  return ownerHasEnoughHours && projectIsSignificant;
 }
 
 // Helper function to check if a project owner would hit the 60-hour cap if their pending projects get approved
@@ -765,8 +700,7 @@ function ProjectDetail({
 }
 
 function ReviewPage() {
-  const { data: session, status } = useSession();
-  const router = useRouter();
+  const { status } = useSession();
   const [projects, setProjects] = useState<Project[]>([]);
   const [filteredProjects, setFilteredProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -780,7 +714,7 @@ function ReviewPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [isLoadingTags, setIsLoadingTags] = useState(false);
+  const [, setIsLoadingTags] = useState(false);
   // Auto-enable review mode when the component mounts
   useEffect(() => {
     enableReviewMode();

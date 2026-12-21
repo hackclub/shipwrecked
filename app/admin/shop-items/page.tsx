@@ -87,10 +87,10 @@ export default function ShopItemsPage() {
     useRandomizedPricing: true,
   });
   const [orders, setOrders] = useState<ShopOrder[]>([]);
-  const [analyticsLoading, setAnalyticsLoading] = useState(true);
-  const [analyticsError, setAnalyticsError] = useState<string | null>(null);
-  const [selectedRange, setSelectedRange] = useState(TIME_RANGES[3]);
-  const [itemStats, setItemStats] = useState<
+  const [, setAnalyticsLoading] = useState(true);
+  const [, setAnalyticsError] = useState<string | null>(null);
+  const [selectedRange] = useState(TIME_RANGES[3]);
+  const [, setItemStats] = useState<
     Record<
       string,
       {

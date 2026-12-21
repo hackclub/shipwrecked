@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { toast, Toaster } from 'sonner';
 
 export default function SuperAdminPage() {
-  const { data: session, status, update } = useSession();
+  const { status, update } = useSession();
   const router = useRouter();
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);

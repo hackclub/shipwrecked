@@ -60,8 +60,7 @@ function AccessDeniedHaiku() {
 }
 
 export default function FAQ() {
-  const { data: session, status } = useSession();
-  const router = useRouter();
+  const { status } = useSession();
 
   // Early return if not authenticated
   if (status === 'loading') return <Loading />;

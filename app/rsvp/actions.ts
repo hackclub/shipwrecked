@@ -5,7 +5,6 @@ import { createRecord, getRecords } from '@/lib/airtable/index';
 import { getServerSession } from 'next-auth';
 import { z } from 'zod';
 import { headers } from 'next/headers';
-import { z as zod } from 'zod';
 import metrics from '@/metrics';
 
 // The form schema for extra validation
@@ -30,7 +29,7 @@ type SchemaType = z.infer<typeof schema>;
 
 type Data = Record<string, FormDataEntryValue | FormDataEntryValue[]>;
 
-export type EntryData = Record<string, string | number | string[] | null>;
+type EntryData = Record<string, string | number | string[] | null>;
 
 export type FormSave = {
   errors: Record<string, Array<string>> | undefined;

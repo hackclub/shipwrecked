@@ -43,24 +43,4 @@ export async function createRecord(
   };
 }
 
-// Generic function to update a record
-export async function updateRecord(
-  tableName: string,
-  recordId: string,
-  fields: Record<string, any>,
-): Promise<AirtableRecord> {
-  console.log('[MOCK_AIRTABLE] updateRecord');
-  return {
-    id: 'sample',
-    fields: { a: 'b' },
-    createdTime: new Date().toString(),
-  };
-}
-
-// Generic function to delete a record
-export async function deleteRecord(tableName: string, recordId: string): Promise<void> {
-  console.log('[MOCK_AIRTABLE] deleteRecord');
-  return;
-}
-
 // export default { getRecords, getRecordCount, createRecord, updateRecord, deleteRecord };

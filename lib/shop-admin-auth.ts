@@ -114,14 +114,6 @@ export function isShopAdminWhitelisted(email: string): boolean {
 }
 
 /**
- * Gets the list of whitelisted shop admin emails (for debugging/testing)
- * @returns string[] - Array of whitelisted emails
- */
-export function getShopAdminWhitelist(): string[] {
-  return [...SHOP_ADMIN_WHITELIST];
-}
-
-/**
  * Verifies that the current user is authenticated and whitelisted for shop item admin access
  * @returns Promise<ShopAdminAuthResult> - Success with user data or error with details
  */
@@ -190,21 +182,4 @@ export async function verifyShopItemAdminAccess(): Promise<ShopAdminAuthResult> 
       status: 500,
     };
   }
-}
-
-/**
- * Checks if an email is in the shop item admin whitelist
- * @param email - Email to check
- * @returns boolean - True if email is whitelisted
- */
-export function isShopItemAdminWhitelisted(email: string): boolean {
-  return SHOP_ITEM_ADMIN_WHITELIST.includes(email);
-}
-
-/**
- * Gets the list of whitelisted shop item admin emails (for debugging/testing)
- * @returns string[] - Array of whitelisted emails
- */
-export function getShopItemAdminWhitelist(): string[] {
-  return [...SHOP_ITEM_ADMIN_WHITELIST];
 }

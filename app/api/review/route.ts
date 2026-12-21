@@ -120,26 +120,8 @@ export async function GET() {
           // Use the same getProjectApprovedHours logic as progress bar
           const projectApprovedHours = getProjectApprovedHours(project);
 
-          let contributedHours = 0;
-
-          if (project.viral === true && projectApprovedHours > 0) {
-            // Cap contribution at 15 for viral projects with approved hours
-            contributedHours = Math.min(projectApprovedHours, 15);
-            userApprovedHours += contributedHours;
-          } else if (project.shipped === true && projectApprovedHours > 0) {
-            // Cap contribution at 15 for shipped projects with approved hours
-            contributedHours = Math.min(projectApprovedHours, 15);
-            userApprovedHours += contributedHours;
-          } else if (!project.shipped && !project.viral) {
-            // For unshipped projects, only count if they have approved hours
-            if (projectApprovedHours > 0) {
-              // Has approved hours - cap at 15
-              contributedHours = Math.min(projectApprovedHours, 15);
-              userApprovedHours += contributedHours;
-            } else {
-              // No approved hours - NO CONTRIBUTION
-              contributedHours = 0;
-            }
+          if (projectApprovedHours > 0) {
+            userApprovedHours += Math.min(projectApprovedHours, 15);
           }
         });
 

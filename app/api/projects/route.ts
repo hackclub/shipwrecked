@@ -1,4 +1,3 @@
-import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { requireUserSession } from '@/lib/requireUserSession';
 import metrics from '@/metrics';
@@ -41,28 +40,6 @@ export type ProjectType = Project & {
 
 export type ProjectInput = Omit<Project, 'projectID' | 'submitted'>;
 
-// Helper functions
-async function deleteProject(projectID: string, userId: string) {
-  console.log(`[DELETE] Attempting to delete project ${projectID} for user ${userId}`);
-  try {
-    const result = await prisma.project.delete({
-      where: {
-        projectID_userId: {
-          projectID,
-          userId,
-        },
-      },
-    });
-    metrics.increment('success.delete_project', 1);
-    console.log(`[DELETE] Successfully deleted project ${projectID}`);
-    return result;
-  } catch (err) {
-    metrics.increment('errors.delete_project', 1);
-    console.error(`[DELETE] Failed to delete project ${projectID}:`, err);
-    throw err;
-  }
-}
-
 // API Route handlers
 export async function GET(request: Request) {
   try {
@@ -70,7 +47,6 @@ export async function GET(request: Request) {
     console.log(`[GET] Authenticated user ${user.id}, fetching their projects`);
 
     // Check if user is admin to determine tag exposure
-    const isAdmin = user.role === 'Admin' || user.isAdmin === true;
 
     // Get experience mode from query params for server-side filtering
     const url = new URL(request.url);
@@ -319,71 +295,10 @@ export async function POST(request: Request) {
     // Detailed error trapping around project creation
 
     try {
-      console.time('[POST-TRACE] createProject execution time');
-      console.log('[POST-TRACE] 8.1 Using createProject from explicit relative import path');
-
-      // Add validation to ensure we're using the correct implementation
-      // The proper implementation in lib/project.ts is over 200 lines long
-      const createProjectFunctionBody = projectLib.createProject.toString();
-      let useCorrectImplementation = true;
-
-      if (createProjectFunctionBody.length < 100) {
-        console.error('[POST-TRACE] 8.2 WARNING: Potentially using deprecated implementation!');
-        console.error('[POST-TRACE] 8.3 Function body length:', createProjectFunctionBody.length);
-        console.error(
-          '[POST-TRACE] 8.4 Function body preview:',
-          createProjectFunctionBody.substring(0, 100),
-        );
-        useCorrectImplementation = false;
-      } else {
-        console.log(
-          '[POST-TRACE] 8.2 Verified correct implementation - function body length:',
-          createProjectFunctionBody.length,
-        );
-      }
-
-      let createdProject;
-
-      if (useCorrectImplementation) {
-        // Use the imported function
-        createdProject = await projectLib.createProject({
-          ...projectData,
-          userId: user.id,
-        });
-      } else {
-        // Last resort: try a direct require as fallback
-        console.log('[POST-TRACE] 8.5 Trying fallback direct require from filesystem path');
-        try {
-          // Use path relative to project root
-          const fallbackLib = require('fs').readFileSync('lib/project.ts', 'utf8');
-          console.log(
-            '[POST-TRACE] 8.6 Successfully read lib/project.ts:',
-            fallbackLib.length > 0 ? 'File exists and has content' : 'File exists but is empty',
-          );
-
-          // If we get here, we know the file exists but can't directly require it
-          // So we'll need to use the implementation we have, just log a clear warning
-          console.error(
-            '[POST-TRACE] 8.7 CRITICAL: Using potentially incorrect implementation after fallback check',
-          );
-
-          createdProject = await projectLib.createProject({
-            ...projectData,
-            userId: user.id,
-          });
-        } catch (error) {
-          const fallbackError = error as Error;
-          console.error('[POST-TRACE] 8.6 Fallback check failed:', clean(fallbackError.message));
-
-          // Still try the original implementation as last resort
-          createdProject = await projectLib.createProject({
-            ...projectData,
-            userId: user.id,
-          });
-        }
-      }
-
-      console.timeEnd('[POST-TRACE] createProject execution time');
+      const createdProject = await projectLib.createProject({
+        ...projectData,
+        userId: user.id,
+      });
       console.log('[POST-TRACE] 9. createProject returned successfully');
 
       // Check result
@@ -514,9 +429,6 @@ export async function POST(request: Request) {
 
       // Fetch the complete project data including tags for the response
       console.log(`[POST-TRACE] 14. Fetching complete project data including tags for response`);
-
-      // Check if user is admin to determine tag exposure
-      const isAdmin = user.role === 'Admin' || user.isAdmin === true;
 
       const completeProject = await prisma.project.findUnique({
         where: { projectID: createdProject.projectID },
@@ -765,7 +677,7 @@ export async function PUT(request: Request) {
               if (!isNaN(hours)) {
                 projectData.hackatimeLinkOverrides[linkId] = hours;
               }
-            } catch (error) {
+            } catch {
               console.warn(`[PUT] Invalid hours value for link override: ${clean(value)}`);
             }
           }
@@ -896,7 +808,7 @@ export async function PUT(request: Request) {
 
     try {
       // First update the project fields
-      const updatedProject = await prisma.project.update({
+      await prisma.project.update({
         where: isAdmin
           ? { projectID } // Admins can update any project by ID
           : {

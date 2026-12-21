@@ -1,8 +1,5 @@
 'use client';
 import type { Project, ProjectType } from '@/app/api/projects/route';
-import Icon from '@hackclub/icons';
-import { toast } from 'sonner';
-import { useState, useEffect } from 'react';
 import { useIsMobile } from '@/lib/hooks';
 
 type ProjectProps = Project & {

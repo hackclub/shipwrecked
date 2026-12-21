@@ -1,8 +1,4 @@
-import {
-  HacaktimeMostRecentHeartbeat,
-  HackatimeProject,
-  HackatimeStatsProject,
-} from '@/types/hackatime';
+import { HackatimeProject, HackatimeStatsProject } from '@/types/hackatime';
 import { prisma } from '@/lib/prisma';
 import metrics from '@/metrics';
 
@@ -88,14 +84,7 @@ export async function checkHackatimeUserExists(id: string): Promise<boolean> {
   return true;
 }
 
-export async function fetchRecentHeartbeat(id: string): Promise<HacaktimeMostRecentHeartbeat> {
-  const response = await makeHackatimeRequest([id, 'heartbeats', 'most_recent']);
-  const data = await response.json();
-  console.log('📦 Full Hackatime response:', JSON.stringify(data, null, 2));
-  return data;
-}
-
-export async function lookupHackatimeIdByEmail(email: string): Promise<string | null> {
+async function lookupHackatimeIdByEmail(email: string): Promise<string | null> {
   try {
     const response = await makeHackatimeRequest(['users', 'lookup_email', email]);
     console.log(`📥 Lookup Response Status: ${response.status} ${response.statusText}`);
@@ -123,7 +112,7 @@ export async function lookupHackatimeIdByEmail(email: string): Promise<string | 
   }
 }
 
-export async function lookupHackatimeIdBySlack(slackId: string): Promise<string | null> {
+async function lookupHackatimeIdBySlack(slackId: string): Promise<string | null> {
   console.log(`🔍 Looking up Hackatime ID for Slack ID: ${slackId}`);
   try {
     const response = await makeHackatimeRequest(['users', 'lookup_slack_uid', slackId]);

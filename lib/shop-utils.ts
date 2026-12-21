@@ -70,14 +70,6 @@ export function calculateRandomizedPrice(
 }
 
 /**
- * Get the current hour timestamp for pricing calculations
- * @returns Current hour as number
- */
-export function getCurrentHour(): number {
-  return Math.floor(Date.now() / (1000 * 60 * 60));
-}
-
-/**
  * Compute the USD value of a shop order.
  * @param item The ShopItem (with costType, usdCost, config)
  * @param order The ShopOrder (with quantity, config)

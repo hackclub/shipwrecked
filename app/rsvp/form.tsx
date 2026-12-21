@@ -1,16 +1,10 @@
 'use client';
 
-import FormGroup from '@/components/form/FormGroup';
 import FormInput from '@/components/form/FormInput';
-import FormSelect from '@/components/form/FormSelect';
-import countries from '@/types/countries';
-import { save, FormSave } from './actions';
+import { save } from './actions';
 import { useActionState, useEffect, useState, startTransition, useRef } from 'react';
 import Image from 'next/image';
-import { redirect } from 'next/navigation';
-import { signIn } from 'next-auth/react';
 import Toast from '@/components/common/Toast';
-import Link from 'next/link';
 import { PrefillData } from '@/types/prefill';
 import { useSearchParams } from 'next/navigation';
 
@@ -24,7 +18,7 @@ export default function Form({
   hasSession?: boolean;
   prefillData?: PrefillData;
 }) {
-  const [state, formAction, pending] = useActionState(save, {
+  const [state, formAction] = useActionState(save, {
     errors: undefined,
     data: undefined,
     valid: false,

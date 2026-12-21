@@ -86,28 +86,3 @@ export function useExperienceMode(): {
     isLoading,
   };
 }
-
-/**
- * Utility function to get the current experience mode synchronously (server-safe)
- * This can be used in server components or when you need immediate access
- */
-export function getExperienceMode(): ExperienceMode {
-  if (typeof document === 'undefined') return 'island';
-
-  const savedMode = document.cookie
-    .split('; ')
-    .find((row) => row.startsWith('experience-mode='))
-    ?.split('=')[1];
-
-  return savedMode === 'voyage' ? 'voyage' : 'island';
-}
-
-/**
- * Utility function to dispatch a custom event when experience mode changes
- * This helps components that use useExperienceMode to stay in sync
- */
-export function dispatchExperienceChange(mode: ExperienceMode) {
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('experiencechange', { detail: mode }));
-  }
-}

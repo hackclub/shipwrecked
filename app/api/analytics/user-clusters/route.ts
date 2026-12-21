@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
       try {
         const classification = await classifyUser(classifyUserId);
         return NextResponse.json(classification);
-      } catch (error) {
+      } catch {
         return NextResponse.json(
           { error: 'User not found or classification failed' },
           { status: 404 },
@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
             userId,
             ...classification,
           };
-        } catch (error) {
+        } catch {
           return {
             userId,
             error: 'Classification failed',

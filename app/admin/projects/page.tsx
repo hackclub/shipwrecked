@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, Suspense } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -8,10 +8,6 @@ import ImageWithFallback from '@/components/common/ImageWithFallback';
 import Modal from '@/components/common/Modal';
 import FormInput from '@/components/form/FormInput';
 import { toast, Toaster } from 'sonner';
-import { Icon } from '@hack-club/icons';
-import AddLinkModal from '@/components/admin/AddLinkModal';
-import UnlinkModal from '@/components/admin/UnlinkModal';
-import DeleteModal from '@/components/admin/DeleteModal';
 import SendModal from '@/app/components/communication/sendModal';
 import TagManagement from '@/components/common/TagManagement';
 
@@ -84,19 +80,18 @@ async function editProjectAction(formData: FormData) {
 
 // Create a wrapper component that uses Suspense
 function AdminProjectsContent() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [isLoadingTags, setIsLoadingTags] = useState(false);
+  const [, setIsLoadingTags] = useState(false);
   const searchParams = useSearchParams();
   const router = useRouter();
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [isLoadingProjectDetails, setIsLoadingProjectDetails] = useState(false);
   const [showMobileModal, setShowMobileModal] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(true); // Set to true by default for desktop
+  const [, setIsEditModalOpen] = useState(true); // Set to true by default for desktop
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formState, setFormState] = useState<FormSave>({
     errors: undefined,
@@ -621,23 +616,15 @@ function AdminProjectsContent() {
 
       const data = await response.json();
 
-      // Update the selected project with the new link
-      if (selectedProject) {
-        const updatedLinks = [...selectedProject.hackatimeLinks, data.link];
-        const updatedProject = {
-          ...selectedProject,
-          hackatimeLinks: updatedLinks,
-          // Update rawHours if the API provided a new total
-          rawHours: data.link.rawHours + (selectedProject.rawHours || 0),
-        };
-
-        setSelectedProject(updatedProject);
-
-        // Also update the project in the main projects list
-        setProjects((prevProjects) =>
-          prevProjects.map((p) => (p.projectID === updatedProject.projectID ? updatedProject : p)),
-        );
-      }
+      const updatedProject = {
+        ...selectedProject,
+        hackatimeLinks: [...selectedProject.hackatimeLinks, data.link],
+        rawHours: data.link.rawHours + (selectedProject.rawHours || 0),
+      };
+      setSelectedProject(updatedProject);
+      setProjects((prevProjects) =>
+        prevProjects.map((p) => (p.projectID === updatedProject.projectID ? updatedProject : p)),
+      );
 
       toast.success(`Added Hackatime project "${newHackatimeName}"`);
       setShowAddLinkModal(false);
@@ -1041,7 +1028,7 @@ function AdminProjectsContent() {
                                 }
                                 // Otherwise just show the raw hours
                                 return `${rawHours.toFixed(1)}h`;
-                              } catch (e) {
+                              } catch {
                                 // Fallback in case of any error
                                 return `0.0h`;
                               }

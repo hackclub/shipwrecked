@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import ProgressBar from './ProgressBar';
 
 export default function SignupProgress() {
   const [count, setCount] = useState<number | null>(null);
@@ -28,8 +27,6 @@ export default function SignupProgress() {
   }, []);
 
   if (count === null) return null;
-
-  const progress = Math.min((count / 5000) * 100, 100);
 
   return (
     <div className="bg-sand/60 border border-sand p-4 rounded-md backdrop-blur-md text-dark-brown mb-4">

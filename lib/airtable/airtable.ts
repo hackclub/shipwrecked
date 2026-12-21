@@ -1,9 +1,13 @@
 import Airtable from 'airtable';
 
-// Initialize Airtable with your API key
-const base = new Airtable({
-  apiKey: process.env.AIRTABLE_API_KEY,
-}).base(process.env.AIRTABLE_BASE_ID || '');
+let airtableBase: ReturnType<Airtable['base']> | undefined;
+
+function base(tableName: string) {
+  airtableBase ??= new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
+    process.env.AIRTABLE_BASE_ID || '',
+  );
+  return airtableBase(tableName);
+}
 
 // Type for Airtable record
 export interface AirtableRecord {
@@ -81,37 +85,6 @@ export async function createRecord(
     };
   } catch (error) {
     console.error(`Error creating record in ${tableName}:`, error);
-    throw error;
-  }
-}
-
-// Generic function to update a record
-export async function updateRecord(
-  tableName: string,
-  recordId: string,
-  fields: Record<string, any>,
-): Promise<AirtableRecord> {
-  try {
-    console.log('\n🚨 I HIT AIRTABLE - updateRecord 🚨\n');
-    const record = await base(tableName).update(recordId, fields);
-    return {
-      id: record.id,
-      fields: record.fields,
-      createdTime: record._rawJson.createdTime,
-    };
-  } catch (error) {
-    console.error(`Error updating record in ${tableName}:`, error);
-    throw error;
-  }
-}
-
-// Generic function to delete a record
-export async function deleteRecord(tableName: string, recordId: string): Promise<void> {
-  try {
-    console.log('\n🚨 I HIT AIRTABLE - deleteRecord 🚨\n');
-    await base(tableName).destroy(recordId);
-  } catch (error) {
-    console.error(`Error deleting record from ${tableName}:`, error);
     throw error;
   }
 }

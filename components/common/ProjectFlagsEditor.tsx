@@ -37,7 +37,7 @@ export default function ProjectFlagsEditor({
   const { isReviewMode } = useReviewMode();
   const [shipped, setShipped] = useState(initialShipped);
   const [viral, setViral] = useState(initialViral);
-  const [inReview, setInReview] = useState(initialInReview);
+  const [inReview] = useState(initialInReview);
   const [linkOverrides, setLinkOverrides] = useState<Record<string, number | undefined>>({});
 
   // Track input field values separately from the actual override values

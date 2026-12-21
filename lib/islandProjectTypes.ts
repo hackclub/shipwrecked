@@ -20,7 +20,7 @@ function unescapeString(str: string): string {
  * Parse the ISLAND_PROJECTS environment variable
  * Format: "name1#description1#name2#description2#..."
  */
-export function parseIslandProjectTypes(): IslandProjectType[] {
+function parseIslandProjectTypes(): IslandProjectType[] {
   const islandProjectsEnv = process.env.ISLAND_PROJECTS;
 
   console.log('🏝️ ISLAND_PROJECTS env var:', islandProjectsEnv ? 'Found' : 'Not found');
