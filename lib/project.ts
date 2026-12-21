@@ -164,7 +164,8 @@ export async function createProject(data: ProjectInput) {
             linkPromises.push(addHackatimeProjectLink(creationResult.projectID, projectName));
           } catch (linkError) {
             console.error(
-              `[createProject-TRACE] 11.2 Error creating Hackatime project link for ${projectName}:`,
+              '[createProject-TRACE] 11.2 Error creating Hackatime project link for %s:',
+              projectName,
               linkError,
             );
             // Continue even if one link creation fails
@@ -224,7 +225,8 @@ export async function createProject(data: ProjectInput) {
                   linkPromises.push(addHackatimeProjectLink(project.projectID, projectName));
                 } catch (linkError) {
                   console.error(
-                    `[createProject-TRACE] 12.6 Error creating Hackatime project link for ${projectName}:`,
+                    '[createProject-TRACE] 12.6 Error creating Hackatime project link for %s:',
+                    projectName,
                     linkError,
                   );
                   // Continue even if one link creation fails

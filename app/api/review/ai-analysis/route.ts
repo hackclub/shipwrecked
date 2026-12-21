@@ -38,10 +38,13 @@ async function fetchReadmeFromGitHub(githubUrl: string): Promise<string> {
   }
 
   const [, owner, repo] = match;
-  const cleanRepo = repo.replace(/\.git$/, ''); // Remove .git suffix if present
+  const cleanRepo = repo.replace(/\.git$/, '');
+  if (!/^(?!\.+$)[\w.-]+$/.test(owner) || !/^(?!\.+$)[\w.-]+$/.test(cleanRepo)) {
+    throw new Error('Invalid GitHub URL format');
+  }
 
-  // GitHub API endpoint for README
-  const apiUrl = `https://api.github.com/repos/${owner}/${cleanRepo}/readme`;
+  const apiUrl = new URL('https://api.github.com/repos/');
+  apiUrl.pathname += `${encodeURIComponent(owner)}/${encodeURIComponent(cleanRepo)}/readme`;
 
   try {
     const response = await fetch(apiUrl, {

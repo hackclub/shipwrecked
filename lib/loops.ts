@@ -59,6 +59,5 @@ export async function sendPersonalizedEmail(
 ) {
   const id = process.env.LOOPS_TRANSACTIONAL_PERSONALIZED_EMAIL_ID;
   if (!id) throw new Error('Please set LOOPS_TRANSACTIONAL_PERSONALIZED_EMAIL_ID');
-  console.log(targetEmail, name, reviewer, slackId, content);
   await sendEmailWithLoops(id, targetEmail, { name, content, reviewer, slackId });
 }

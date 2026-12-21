@@ -13,7 +13,10 @@ if (!process.env.HACKATIME_API_TOKEN) {
 const HACKATIME_API_TOKEN = process.env.HACKATIME_API_TOKEN;
 const HACKATIME_RACK_ATTACK_BYPASS_TOKEN = process.env.HACKATIME_RACK_ATTACK_BYPASS_TOKEN;
 
-async function makeHackatimeRequest(uri: string) {
+async function makeHackatimeRequest(segments: string[], query: Record<string, string> = {}) {
+  const uri = new URL('https://hackatime.hackclub.com/api/v1/');
+  uri.pathname += segments.map(encodeURIComponent).join('/');
+  for (const [key, value] of Object.entries(query)) uri.searchParams.set(key, value);
   const response = await fetch(uri, {
     headers: {
       Authorization: `Bearer ${HACKATIME_API_TOKEN}`,
@@ -28,11 +31,13 @@ export async function fetchHackatimeProjects(
 ): Promise<Array<HackatimeProject>> {
   console.log(`🎮 Fetching Hackatime projects for user ID: ${hackatimeUserId}`);
 
-  const uri = `https://hackatime.hackclub.com/api/v1/users/${hackatimeUserId}/stats?features=projects&start_date=2025-04-22`;
-  console.log(`📡 Hackatime API Request: ${uri}`);
+  console.log(`📡 Hackatime API Request: users/${hackatimeUserId}/stats`);
 
   try {
-    const response = await makeHackatimeRequest(uri);
+    const response = await makeHackatimeRequest(['users', hackatimeUserId, 'stats'], {
+      features: 'projects',
+      start_date: '2025-04-22',
+    });
     console.log(`📥 Hackatime Response Status: ${response.status} ${response.statusText}`);
 
     if (!response.ok) {
@@ -71,8 +76,7 @@ export async function fetchHackatimeProjects(
 }
 
 export async function checkHackatimeUserExists(id: string): Promise<boolean> {
-  const uri = `https://hackatime.hackclub.com/api/v1/users/${id}/stats`;
-  const response = await makeHackatimeRequest(uri);
+  const response = await makeHackatimeRequest(['users', id, 'stats']);
 
   if (response.status == 404) return false;
 
@@ -85,24 +89,15 @@ export async function checkHackatimeUserExists(id: string): Promise<boolean> {
 }
 
 export async function fetchRecentHeartbeat(id: string): Promise<HacaktimeMostRecentHeartbeat> {
-  const uri = `https://hackatime.hackclub.com/api/v1/${id}/heartbeats/most_recent`;
-  const response = await makeHackatimeRequest(uri);
+  const response = await makeHackatimeRequest([id, 'heartbeats', 'most_recent']);
   const data = await response.json();
   console.log('📦 Full Hackatime response:', JSON.stringify(data, null, 2));
   return data;
 }
 
 export async function lookupHackatimeIdByEmail(email: string): Promise<string | null> {
-  console.log(`🔍 Looking up Hackatime ID for email: ${email}`);
-  const uri = `https://hackatime.hackclub.com/api/v1/users/lookup_email/${encodeURIComponent(email)}`;
-
   try {
-    const response = await fetch(uri, {
-      headers: {
-        Authorization: `Bearer ${process.env.HACKATIME_API_TOKEN}`,
-        'Rack-Attack-Bypass': HACKATIME_RACK_ATTACK_BYPASS_TOKEN || '',
-      },
-    });
+    const response = await makeHackatimeRequest(['users', 'lookup_email', email]);
     console.log(`📥 Lookup Response Status: ${response.status} ${response.statusText}`);
 
     if (response.status === 404) {
@@ -130,15 +125,8 @@ export async function lookupHackatimeIdByEmail(email: string): Promise<string | 
 
 export async function lookupHackatimeIdBySlack(slackId: string): Promise<string | null> {
   console.log(`🔍 Looking up Hackatime ID for Slack ID: ${slackId}`);
-  const uri = `https://hackatime.hackclub.com/api/v1/users/lookup_slack_uid/${slackId}`;
-
   try {
-    const response = await fetch(uri, {
-      headers: {
-        Authorization: `Bearer ${process.env.HACKATIME_API_TOKEN}`,
-        'Rack-Attack-Bypass': HACKATIME_RACK_ATTACK_BYPASS_TOKEN || '',
-      },
-    });
+    const response = await makeHackatimeRequest(['users', 'lookup_slack_uid', slackId]);
     console.log(`📥 Lookup Response Status: ${response.status} ${response.statusText}`);
 
     if (response.status === 404) {

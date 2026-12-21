@@ -12,12 +12,8 @@ export interface IslandProjectType {
  * Unescape string to handle escaped characters like \' and \"
  */
 function unescapeString(str: string): string {
-  return str
-    .replace(/\\'/g, "'")
-    .replace(/\\"/g, '"')
-    .replace(/\\\\/g, '\\')
-    .replace(/\\n/g, '\n')
-    .replace(/\\t/g, '\t');
+  const escapes: Record<string, string> = { n: '\n', t: '\t' };
+  return str.replace(/\\(['"\\nt])/g, (_, c: string) => escapes[c] ?? c);
 }
 
 /**

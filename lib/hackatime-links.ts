@@ -51,7 +51,7 @@ export async function addHackatimeProjectLink(projectID: string, hackatimeName: 
     }
 
     // Log the hours from the Hackatime project
-    console.log(`Found Hackatime project "${hackatimeName}" with hours:`, {
+    console.log('Found Hackatime project "%s" with hours:', hackatimeName, {
       hours: hackatimeProject.hours,
       total_seconds: hackatimeProject.total_seconds,
     });

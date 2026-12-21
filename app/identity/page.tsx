@@ -33,7 +33,7 @@ function IdentityCallbackContent() {
 
           if (data2.rejection_reason) {
             setStatus('error');
-            setMessage('Your submission got rejected! Go to identity.hackclub.com to fix.');
+            setMessage(REJECTED_MESSAGE);
             return;
           }
 
@@ -70,7 +70,7 @@ function IdentityCallbackContent() {
         {status === 'pending' && <p className="mb-4 text-yellow-600">{message}</p>}
         {status === 'error' && (
           <p className="mb-4 text-red-600">
-            {message.includes('identity.hackclub.com') ? (
+            {message === REJECTED_MESSAGE ? (
               <>
                 Your submission got rejected! Go to{' '}
                 <a
@@ -98,6 +98,8 @@ function IdentityCallbackContent() {
     </div>
   );
 }
+
+const REJECTED_MESSAGE = 'Your submission got rejected! Go to identity.hackclub.com to fix.';
 
 export default function IdentityCallback() {
   return (

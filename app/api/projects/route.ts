@@ -906,7 +906,7 @@ export async function PUT(request: Request) {
       );
     }
 
-    console.log(`[PUT] Updating project ${projectID} with fields:`, updateFields);
+    console.log('[PUT] Updating project %s with fields:', projectID, updateFields);
     console.log(`[PUT] Hackatime link overrides:`, hackatimeLinkOverrides);
 
     // Verify the project exists before attempting to update
@@ -1102,7 +1102,7 @@ export async function PUT(request: Request) {
         data: responseProject || { projectID },
       });
     } catch (updateError) {
-      console.error(`[PUT] Prisma error updating project ${projectID}:`, updateError);
+      console.error('[PUT] Prisma error updating project %s:', projectID, updateError);
       return Response.json(
         {
           success: false,
