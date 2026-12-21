@@ -30,18 +30,23 @@ function cleanupMarkdown(content: string): string {
   return content.trim();
 }
 
-async function fetchReadmeFromGitHub(githubUrl: string): Promise<string> {
-  // Parse GitHub URL to extract owner and repo
-  const match = githubUrl.match(/github\.com\/([^\/]+)\/([^\/]+)/);
-  if (!match) {
-    throw new Error('Invalid GitHub URL format');
-  }
+function parseGitHubRepo(githubUrl: unknown): { owner: string; repo: string } | null {
+  if (typeof githubUrl !== 'string' || !URL.canParse(githubUrl)) return null;
+  const url = new URL(githubUrl);
+  if (url.hostname !== 'github.com' && url.hostname !== 'www.github.com') return null;
+  const [owner, repo] = url.pathname.split('/').filter(Boolean);
+  const name = /^(?!\.+$)[\w.-]+$/;
+  const cleanRepo = repo?.replace(/\.git$/, '');
+  if (!owner || !cleanRepo || !name.test(owner) || !name.test(cleanRepo)) return null;
+  return { owner, repo: cleanRepo };
+}
 
-  const [, owner, repo] = match;
-  const cleanRepo = repo.replace(/\.git$/, '');
-  if (!/^(?!\.+$)[\w.-]+$/.test(owner) || !/^(?!\.+$)[\w.-]+$/.test(cleanRepo)) {
+async function fetchReadmeFromGitHub(githubUrl: string): Promise<string> {
+  const parsed = parseGitHubRepo(githubUrl);
+  if (!parsed) {
     throw new Error('Invalid GitHub URL format');
   }
+  const { owner, repo: cleanRepo } = parsed;
 
   const apiUrl = new URL('https://api.github.com/repos/');
   apiUrl.pathname += `${encodeURIComponent(owner)}/${encodeURIComponent(cleanRepo)}/readme`;
@@ -211,12 +216,11 @@ export async function POST(request: Request) {
     }
 
     // Validate GitHub URL format
-    if (!githubUrl.match(/github\.com\/([^\/]+)\/([^\/]+)/)) {
+    if (!parseGitHubRepo(githubUrl)) {
       return NextResponse.json({ error: 'Invalid GitHub URL format' }, { status: 400 });
     }
 
     try {
-      console.log(`Fetching README from: ${githubUrl}`);
       const readmeContent = await fetchReadmeFromGitHub(githubUrl);
 
       // Generate project summary and setup instructions in parallel

@@ -15,8 +15,6 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const token = searchParams.get('token');
   const email = searchParams.get('email');
-  console.log('Verification attempt for email:', email);
-  console.log('Token present:', !!token, 'token length:', token?.length);
 
   if (!token || !email) {
     console.log('Verification failed: Missing parameters');
@@ -120,7 +118,7 @@ export async function GET(request: Request) {
             // Continue anyway since verification succeeded, just log error
           }
         } else {
-          console.error('Could not find user with email:', email);
+          console.error('Could not find user for verification token');
           // Try to find any users to debug
           const allUsers = await prisma.user.findMany({
             select: { id: true, email: true, emailVerified: true },

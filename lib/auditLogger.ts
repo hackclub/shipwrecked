@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { clean } from '@/lib/log';
 
 // Define the enum locally to match the Prisma schema
 export enum AuditLogEventType {
@@ -86,14 +87,13 @@ export async function createAuditLog(params: CreateAuditLogParams) {
     // Verify inputs before making the call
     if (params.projectId) {
       try {
-        console.log('[AUDIT-TRACE] 4. Verifying project exists:', params.projectId);
         const projectExists = await prisma.project.findUnique({
           where: { projectID: params.projectId },
           select: { projectID: true },
         });
 
         if (!projectExists) {
-          console.error('[AUDIT-TRACE] 4.1 Project not found:', params.projectId);
+          console.error('[AUDIT-TRACE] 4.1 Project not found:', clean(params.projectId));
           console.warn(
             '[AUDIT-TRACE] 4.2 Will continue with audit log but project reference may fail',
           );
@@ -141,7 +141,6 @@ export async function createAuditLog(params: CreateAuditLogParams) {
 
             // Extra verification of user IDs
             try {
-              console.log('[AUDIT-TRACE] 7.3 Verifying targetUserId:', params.targetUserId);
               const targetUserExists = await prisma.user.findUnique({
                 where: { id: params.targetUserId },
                 select: { id: true },
@@ -189,11 +188,9 @@ export async function logProjectEvent({
   actorUserId?: string;
   metadata?: Record<string, any>;
 }) {
-  console.log(`[PROJECT-AUDIT-TRACE] Logging project event: ${eventType} for project ${projectId}`);
-
   // Validate projectId format
   if (!projectId || typeof projectId !== 'string') {
-    console.error('[PROJECT-AUDIT-TRACE] Invalid projectId:', projectId);
+    console.error('[PROJECT-AUDIT-TRACE] Invalid projectId:', clean(projectId));
     return null;
   }
 
@@ -252,8 +249,6 @@ export async function logShellModification({
   newBalance: number;
 }) {
   const description = `Admin ${adjustment > 0 ? 'added' : 'deducted'} ${Math.abs(adjustment)} shells. Previous balance: ${previousBalance}, New balance: ${newBalance}${reason ? `. Reason: ${reason}` : ''}`;
-
-  console.log(`[SHELL-AUDIT-TRACE] Logging shell modification: ${description}`);
 
   return createAuditLog({
     eventType: AuditLogEventType.ShellModification,

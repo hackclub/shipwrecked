@@ -5,6 +5,7 @@ import metrics from '@/metrics';
 import { logProjectEvent, AuditLogEventType } from '@/lib/auditLogger';
 // Import directly from the root lib with a more explicit path
 import * as projectLib from '../../../lib/project';
+import { clean } from '@/lib/log';
 
 export type Project = {
   projectID: string;
@@ -216,19 +217,6 @@ export async function POST(request: Request) {
       console.log('[POST-TRACE] 5.1 Parsing as FormData');
       const formData = await request.formData();
 
-      // Log each form field received for debugging
-      console.log('[POST-TRACE] 5.1.1 Received FormData fields:');
-      for (const [key, value] of formData.entries()) {
-        // Don't log the entire screenshot if it's a long string
-        if (key === 'screenshot' && typeof value === 'string' && value.length > 100) {
-          console.log(
-            `[POST-TRACE] FormData field: ${key} = (screenshot data, length: ${value.length})`,
-          );
-        } else {
-          console.log(`[POST-TRACE] FormData field: ${key} = ${value}`);
-        }
-      }
-
       // Explicitly log the hackatime field value
       const hackatimeValue = formData.get('hackatime')?.toString();
       console.log('[POST-TRACE] 5.1.2 Hackatime field value:', hackatimeValue);
@@ -253,12 +241,6 @@ export async function POST(request: Request) {
       console.log('[POST-TRACE] 5.2 Parsing as JSON');
       try {
         const rawData = await request.json();
-        console.log('[POST-TRACE] 5.2.1 Raw JSON data received:', {
-          ...rawData,
-          screenshot: rawData.screenshot
-            ? `(screenshot data, length: ${rawData.screenshot.length})`
-            : '(none)',
-        });
 
         projectData = rawData;
 
@@ -278,13 +260,6 @@ export async function POST(request: Request) {
         return Response.json({ error: 'Failed to parse request JSON' }, { status: 400 });
       }
     }
-
-    console.log('[POST-TRACE] 6. Processed project data:', {
-      ...projectData,
-      screenshot: projectData.screenshot
-        ? `(screenshot data, length: ${projectData.screenshot.length})`
-        : '(none)',
-    });
 
     // Validate required fields
     console.log('[POST-TRACE] 7. Validating required fields');
@@ -342,13 +317,6 @@ export async function POST(request: Request) {
     }
 
     // Detailed error trapping around project creation
-    console.log('[POST-TRACE] 8. About to call createProject function with data:', {
-      ...projectData,
-      userId: user.id,
-      screenshot: projectData.screenshot
-        ? `(screenshot data, length: ${projectData.screenshot.length})`
-        : '(none)',
-    });
 
     try {
       console.time('[POST-TRACE] createProject execution time');
@@ -405,7 +373,7 @@ export async function POST(request: Request) {
           });
         } catch (error) {
           const fallbackError = error as Error;
-          console.error('[POST-TRACE] 8.6 Fallback check failed:', fallbackError.message);
+          console.error('[POST-TRACE] 8.6 Fallback check failed:', clean(fallbackError.message));
 
           // Still try the original implementation as last resort
           createdProject = await projectLib.createProject({
@@ -496,10 +464,6 @@ export async function POST(request: Request) {
 
           // Add the specific project type tag if provided
           if (projectData.islandProjectType) {
-            console.log(
-              `[POST-TRACE] 13.2 Adding project type tag: ${projectData.islandProjectType}`,
-            );
-
             let projectTypeTag = await prisma.tag.findUnique({
               where: { name: projectData.islandProjectType.toLowerCase() },
             });
@@ -598,12 +562,7 @@ export async function POST(request: Request) {
       metrics.increment('success.create_project', 1);
       return Response.json({ success: true, data: responseProject || createdProject });
     } catch (createError: unknown) {
-      console.error('[POST-TRACE] Error in createProject:', createError);
-      if (createError instanceof Error) {
-        console.error('[POST-TRACE] Error name:', createError.name);
-        console.error('[POST-TRACE] Error message:', createError.message);
-        console.error('[POST-TRACE] Error stack:', createError.stack);
-      }
+      console.error('[POST-TRACE] Error in createProject:', clean(createError));
       metrics.increment('errors.create_project_exception', 1);
       return Response.json(
         {
@@ -675,7 +634,6 @@ export async function DELETE(request: Request) {
     let body;
     try {
       body = await request.json();
-      console.log('[DELETE] Request body:', body);
     } catch (error) {
       console.error('[DELETE] Failed to parse request body:', error);
       return Response.json(
@@ -699,8 +657,6 @@ export async function DELETE(request: Request) {
       );
     }
 
-    console.log(`[DELETE] Admin attempting to delete project ${projectID}`);
-
     // Fetch project details before deletion to use in audit log - as admin, we don't restrict by userId
     const projectToDelete = await prisma.project.findUnique({
       where: { projectID },
@@ -721,7 +677,6 @@ export async function DELETE(request: Request) {
     }
 
     // Create audit log for project deletion BEFORE deletion
-    console.log(`[DELETE] Creating audit log for admin project deletion: ${projectID}`);
     const auditLogResult = await logProjectEvent({
       eventType: AuditLogEventType.ProjectDeleted,
       description: `Project "${projectToDelete.name}" was deleted by admin`,
@@ -751,7 +706,6 @@ export async function DELETE(request: Request) {
       where: { projectID },
     });
 
-    console.log(`[DELETE] Admin successfully deleted project ${projectID}`);
     metrics.increment('success.admin_delete_project', 1);
 
     return Response.json({ success: true });
@@ -812,7 +766,7 @@ export async function PUT(request: Request) {
                 projectData.hackatimeLinkOverrides[linkId] = hours;
               }
             } catch (error) {
-              console.warn(`[PUT] Invalid hours value for link override: ${value}`);
+              console.warn(`[PUT] Invalid hours value for link override: ${clean(value)}`);
             }
           }
         }
@@ -870,7 +824,7 @@ export async function PUT(request: Request) {
     // Explicit security check for rawHours - NEVER allow direct modification via API
     if ('hoursOverride' in updateFields) {
       console.warn(
-        `[PUT] Security alert: Attempt to directly modify hoursOverride detected from user ${user.id}. Value: ${updateFields.hoursOverride}`,
+        `[PUT] Security alert: Attempt to directly modify hoursOverride detected from user ${clean(user.id)}. Value: ${clean(updateFields.hoursOverride)}`,
       );
       metrics.increment('security.hoursOverride_modification_attempt', 1);
       delete updateFields.hoursOverride;
@@ -906,9 +860,6 @@ export async function PUT(request: Request) {
       );
     }
 
-    console.log('[PUT] Updating project %s with fields:', projectID, updateFields);
-    console.log(`[PUT] Hackatime link overrides:`, hackatimeLinkOverrides);
-
     // Verify the project exists before attempting to update
     let existingProject;
 
@@ -933,7 +884,7 @@ export async function PUT(request: Request) {
     }
 
     if (!existingProject) {
-      console.error(`[PUT] Project ${projectID} not found for user ${user.id}`);
+      console.error(`[PUT] Project ${clean(projectID)} not found for user ${clean(user.id)}`);
       return Response.json(
         {
           success: false,
@@ -1009,7 +960,6 @@ export async function PUT(request: Request) {
         }
       }
 
-      console.log(`[PUT] Successfully updated project ${projectID}`);
       metrics.increment('success.update_project', 1);
 
       // Add audit logging for admin and reviewer project edits
@@ -1102,7 +1052,11 @@ export async function PUT(request: Request) {
         data: responseProject || { projectID },
       });
     } catch (updateError) {
-      console.error('[PUT] Prisma error updating project %s:', projectID, updateError);
+      console.error(
+        '[PUT] Prisma error updating project %s:',
+        clean(projectID),
+        clean(updateError),
+      );
       return Response.json(
         {
           success: false,

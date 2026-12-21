@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { opts } from '@/app/api/auth/[...nextauth]/route';
 import { logProjectEvent, AuditLogEventType } from '@/lib/auditLogger';
 import { addHackatimeProjectLink, getHackatimeProjectLinks } from '@/lib/hackatime-links';
+import { clean } from '@/lib/log';
 
 // POST - Add a new Hackatime project link (admin only)
 export async function POST(
@@ -87,7 +88,7 @@ export async function POST(
       { status: 201 },
     );
   } catch (error) {
-    console.error('Error adding Hackatime link:', error);
+    console.error('Error adding Hackatime link:', clean(error));
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return NextResponse.json(
       {

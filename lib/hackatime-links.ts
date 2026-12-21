@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { fetchHackatimeProjects } from '@/lib/hackatime';
 import { HackatimeProject } from '@/types/hackatime';
+import { clean } from '@/lib/log';
 
 /**
  * Add a new Hackatime project link to a Bay project
@@ -51,10 +52,6 @@ export async function addHackatimeProjectLink(projectID: string, hackatimeName: 
     }
 
     // Log the hours from the Hackatime project
-    console.log('Found Hackatime project "%s" with hours:', hackatimeName, {
-      hours: hackatimeProject.hours,
-      total_seconds: hackatimeProject.total_seconds,
-    });
 
     // Create the link
     const link = await prisma.hackatimeProjectLink.create({
@@ -67,7 +64,7 @@ export async function addHackatimeProjectLink(projectID: string, hackatimeName: 
 
     return link;
   } catch (error) {
-    console.error(`Error adding Hackatime project link:`, error);
+    console.error(`Error adding Hackatime project link:`, clean(error));
     throw error;
   }
 }

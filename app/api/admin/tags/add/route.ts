@@ -71,7 +71,6 @@ export async function POST(request: Request) {
           color: tagColor || null,
         },
       });
-      console.log(`Created new tag: ${normalizedTagName}`);
     }
 
     // Check if the tag is already associated with the entity
@@ -140,8 +139,6 @@ export async function POST(request: Request) {
         },
       });
     }
-
-    console.log(`Successfully added tag "${normalizedTagName}" to ${entityType} ${entityId}`);
 
     return NextResponse.json({
       success: true,

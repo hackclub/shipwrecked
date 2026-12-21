@@ -53,8 +53,6 @@ export async function PATCH(request: Request) {
       },
     });
 
-    console.log(`Successfully updated tag "${updatedTag.name}" (ID: ${tagId})`);
-
     return NextResponse.json({
       success: true,
       message: `Tag "${updatedTag.name}" updated successfully`,

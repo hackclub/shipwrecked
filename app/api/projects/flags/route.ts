@@ -113,15 +113,12 @@ export async function PATCH(request: NextRequest) {
 
           // Only process if this link is mentioned in the overrides (either to set or clear)
           if (hasOverrideValue) {
-            console.log(`Processing override for link ${linkId}: ${overrideValue}`);
-
             if (typeof overrideValue === 'number' && !isNaN(overrideValue)) {
               // Set a specific override value
               await prismaClient.hackatimeProjectLink.update({
                 where: { id: linkId },
                 data: { hoursOverride: overrideValue },
               });
-              console.log(`Set override to ${overrideValue} for link ${linkId}`);
             } else {
               // Clear the override (null)
               await prismaClient.hackatimeProjectLink.update({

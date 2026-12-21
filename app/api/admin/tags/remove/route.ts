@@ -118,10 +118,6 @@ export async function DELETE(request: Request) {
       }
     }
 
-    console.log(
-      `Successfully removed tag "${deletedAssociation.tag.name}" from ${entityType} ${entityId || 'via association'}`,
-    );
-
     // Get the entity ID for the response
     let responseEntityId = entityId;
     if (!responseEntityId) {

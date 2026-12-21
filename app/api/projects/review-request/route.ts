@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth';
 import { opts } from '../../auth/[...nextauth]/route';
 import type { ReviewRequestType } from '@/components/common/ProjectReviewRequest';
 import { logProjectEvent, AuditLogEventType } from '@/lib/auditLogger';
+import { clean } from '@/lib/log';
 
 // POST - Submit a project for review
 export async function POST(request: NextRequest) {
@@ -46,7 +47,7 @@ export async function POST(request: NextRequest) {
 
     if (!project) {
       console.warn(
-        `User ${session.user.id} attempted to request review for non-existent or non-owned project ${body.projectID}`,
+        `User ${clean(session.user.id)} attempted to request review for non-existent or non-owned project ${clean(body.projectID)}`,
       );
       return NextResponse.json(
         { error: 'Project not found or does not belong to you' },

@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { fetchHackatimeProjects } from '@/lib/hackatime';
 import { addHackatimeProjectLink } from '@/lib/hackatime-links';
+import { clean } from '@/lib/log';
 
 export type Project = {
   projectID: string;
@@ -44,8 +45,6 @@ export async function createProject(data: ProjectInput) {
     hackatimeProjects.push(hackatimeName);
   }
 
-  console.log('[createProject-TRACE] 3. Hackatime projects:', hackatimeProjects);
-
   try {
     console.log('[createProject-TRACE] 5. Preparing project payload');
     // Create a complete payload to log and use for Prisma
@@ -85,7 +84,6 @@ export async function createProject(data: ProjectInput) {
     }
 
     // Check if userId exists in the database
-    console.log(`[createProject-TRACE] 8. Checking if user ${data.userId} exists`);
     let userExists;
     try {
       userExists = await prisma.user.findUnique({
@@ -104,7 +102,9 @@ export async function createProject(data: ProjectInput) {
     }
 
     if (!userExists) {
-      console.error(`[createProject-TRACE] 8.3 User with ID ${data.userId} not found in database`);
+      console.error(
+        `[createProject-TRACE] 8.3 User with ID ${clean(data.userId)} not found in database`,
+      );
       throw new Error(`User with ID ${data.userId} not found`);
     }
 
@@ -153,10 +153,6 @@ export async function createProject(data: ProjectInput) {
 
       // If hackatime projects are provided, create links to them
       if (hackatimeProjects.length > 0) {
-        console.log(
-          '[createProject-TRACE] 11. Creating Hackatime project links for:',
-          hackatimeProjects,
-        );
         const linkPromises = [];
 
         for (const projectName of hackatimeProjects) {
@@ -165,8 +161,8 @@ export async function createProject(data: ProjectInput) {
           } catch (linkError) {
             console.error(
               '[createProject-TRACE] 11.2 Error creating Hackatime project link for %s:',
-              projectName,
-              linkError,
+              clean(projectName),
+              clean(linkError),
             );
             // Continue even if one link creation fails
           }
@@ -214,10 +210,6 @@ export async function createProject(data: ProjectInput) {
 
             // If hackatime projects are provided, create links to them
             if (hackatimeProjects.length > 0) {
-              console.log(
-                '[createProject-TRACE] 12.5 Creating Hackatime project links for:',
-                hackatimeProjects,
-              );
               const linkPromises = [];
 
               for (const projectName of hackatimeProjects) {
@@ -226,8 +218,8 @@ export async function createProject(data: ProjectInput) {
                 } catch (linkError) {
                   console.error(
                     '[createProject-TRACE] 12.6 Error creating Hackatime project link for %s:',
-                    projectName,
-                    linkError,
+                    clean(projectName),
+                    clean(linkError),
                   );
                   // Continue even if one link creation fails
                 }
@@ -263,12 +255,7 @@ export async function createProject(data: ProjectInput) {
       );
     }
   } catch (error) {
-    console.error('[createProject-TRACE] 13. Failed to create project in database:', error);
-    if (error instanceof Error) {
-      console.error('[createProject-TRACE] 13.1 Error name:', error.name);
-      console.error('[createProject-TRACE] 13.2 Error message:', error.message);
-      console.error('[createProject-TRACE] 13.3 Error stack:', error.stack);
-    }
+    console.error('[createProject-TRACE] 13. Failed to create project in database:', clean(error));
     throw error; // Re-throw to be handled by the caller
   }
 }

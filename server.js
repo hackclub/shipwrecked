@@ -24,7 +24,11 @@ app.prepare().then(async () => {
       const parsedUrl = parse(req.url, true);
       await handle(req, res, parsedUrl);
     } catch (err) {
-      console.error('Error occurred handling', req.url, err);
+      console.error(
+        'Error occurred handling',
+        String(req.url).replace(/[\r\n]+/g, ' '),
+        String(err?.stack ?? err).replace(/[\r\n]+/g, ' '),
+      );
       res.statusCode = 500;
       res.end('Internal Server Error');
     }
