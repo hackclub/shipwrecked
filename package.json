@@ -61,6 +61,8 @@
     "typescript": "~6.0.3"
   },
   "overrides": {
+    "effect": "^3.22.6",
+    "mysql2": "^3.27.0",
     "postcss-selector-parser": "^7.1.6"
   }
 }
