@@ -3,7 +3,6 @@ FROM dhi.io/bun:1-debian13-dev AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json bun.lock prisma.config.ts ./
-COPY webhook-forwarder/package.json ./webhook-forwarder/package.json
 COPY prisma ./prisma
 RUN bun install --frozen-lockfile
 COPY . .

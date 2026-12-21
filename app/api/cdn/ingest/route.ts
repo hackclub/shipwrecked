@@ -1,59 +1,44 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-function resolvePublicOrigin(req: NextRequest): string {
-  const fromEnv = process.env.PUBLIC_ORIGIN || process.env.NEXT_PUBLIC_PUBLIC_ORIGIN;
-  if (fromEnv) return fromEnv.replace(/\/$/, '');
-  const host = req.headers.get('x-forwarded-host') || req.headers.get('host') || '';
-  const proto = req.headers.get('x-forwarded-proto') || 'http';
-  return `${proto}://${host}`;
-}
+import { getServerSession } from 'next-auth';
+import { opts } from '../../auth/[...nextauth]/route';
 
 export async function POST(request: NextRequest) {
+  const session = await getServerSession(opts);
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const token = process.env.API_TOKEN;
+  if (!token) {
+    console.error('API_TOKEN is not set');
+    return NextResponse.json({ error: 'Server configuration error' }, { status: 500 });
+  }
+
   try {
-    // Prefer server env, but allow Authorization header or NEXT_PUBLIC_API_TOKEN for dev
-    const headerAuth = request.headers.get('authorization') || '';
-    const headerToken = headerAuth.toLowerCase().startsWith('bearer ') ? headerAuth.slice(7) : '';
-    const token = process.env.API_TOKEN || process.env.NEXT_PUBLIC_API_TOKEN || headerToken;
-    if (!token) {
-      return NextResponse.json(
-        { error: 'Missing API token. Set API_TOKEN, or send Authorization: Bearer <token>.' },
-        { status: 400 },
-      );
-    }
     const { tempPath } = await request.json();
-    if (typeof tempPath !== 'string' || !tempPath.startsWith('/')) {
+    if (typeof tempPath !== 'string' || !tempPath.startsWith('/api/uploads/')) {
       return NextResponse.json({ error: 'Invalid tempPath' }, { status: 400 });
     }
 
-    const base = resolvePublicOrigin(request);
-    const fileUrl = `${base}${tempPath}`;
-
+    const base = (process.env.PUBLIC_ORIGIN || request.nextUrl.origin).replace(/\/$/, '');
     const res = await fetch('https://cdn.hackclub.com/api/v3/new', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify([fileUrl]),
+      body: JSON.stringify([`${base}${tempPath}`]),
     });
 
     if (!res.ok) {
-      const text = await res.text();
-      console.error('CDN ingest failed', res.status, text);
-      return NextResponse.json(
-        { error: 'CDN ingest failed', status: res.status, details: text },
-        { status: 502 },
-      );
+      console.error('CDN ingest failed', res.status, await res.text());
+      return NextResponse.json({ error: 'CDN ingest failed' }, { status: 502 });
     }
 
     const data = await res.json();
-    const deployedUrl = data?.files?.[0]?.deployedUrl;
-    return NextResponse.json({ deployedUrl });
-  } catch (e: any) {
+    return NextResponse.json({ deployedUrl: data?.files?.[0]?.deployedUrl });
+  } catch (e) {
     console.error('Ingest error', e);
-    return NextResponse.json(
-      { error: 'Ingest error', details: e?.message || String(e) },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: 'Ingest error' }, { status: 500 });
   }
 }

@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { opts } from '../auth/[...nextauth]/route';
 import { randomBytes } from 'crypto';
-import { redis } from '@/lib/redis/redis';
+import { cache } from '@/lib/cache';
 
-// Accept multipart/form-data, store file bytes in Redis (10 min TTL), return a temporary URL
+// Accept multipart/form-data, store file bytes in cache (10 min TTL), return a temporary URL
 export async function POST(request: NextRequest) {
   const session = await getServerSession(opts);
   if (!session?.user?.id) {
@@ -24,9 +24,9 @@ export async function POST(request: NextRequest) {
     const arrayBuffer = await file.arrayBuffer();
     const buf = Buffer.from(arrayBuffer);
     const key = `tmp:chat:${new Date().toISOString().slice(0, 10)}:${session.user.id}:${randomBytes(8).toString('hex')}`;
-    await redis.set(key, buf, 'EX', 60 * 10);
-    await redis.hset(`${key}:meta`, { mime, size: String(buf.length) });
-    await redis.expire(`${key}:meta`, 60 * 10);
+    await cache.set(key, buf, 'EX', 60 * 10);
+    await cache.hset(`${key}:meta`, { mime, size: String(buf.length) });
+    await cache.expire(`${key}:meta`, 60 * 10);
     const tempUrl = `/api/uploads/${encodeURIComponent(key)}`;
     return NextResponse.json({ tempUrl });
   } catch (e: any) {

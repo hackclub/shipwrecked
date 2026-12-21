@@ -1,24 +1,24 @@
-import { redis } from '@/lib/redis';
+import { cache } from '@/lib/cache';
 
 const COUNT_KEY = 'rsvp_count';
 
 export async function setCount(count: number) {
   try {
-    await redis.set(COUNT_KEY, count.toString());
-    console.log('Count updated in Redis:', count);
+    await cache.set(COUNT_KEY, count.toString());
+    console.log('Count updated in cache:', count);
   } catch (error) {
-    console.error('Error setting count in Redis:', error);
+    console.error('Error setting count in cache:', error);
   }
 }
 
 export async function getCount(): Promise<number> {
   try {
-    const count = await redis.get(COUNT_KEY);
+    const count = await cache.get(COUNT_KEY);
     const numCount = count ? parseInt(count, 10) : 0;
-    console.log('Got count from Redis:', numCount);
+    console.log('Got count from cache:', numCount);
     return numCount;
   } catch (error) {
-    console.error('Error getting count from Redis:', error);
+    console.error('Error getting count from cache:', error);
     return 0;
   }
 }

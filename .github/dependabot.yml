@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      bun:
+        patterns: ['*']
+    ignore:
+      # next 16 calls ts.parseJsonConfigFileContent, which typescript 7 no longer exports
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # @dicebear/collection 9 is the latest and peers on core 9
+      - dependency-name: '@dicebear/core'
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ['*']

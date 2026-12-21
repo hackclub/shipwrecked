@@ -365,7 +365,6 @@ export const opts: NextAuthOptions = {
     verifyRequest: '/bay/login/verify',
     error: '/bay/login/error',
   },
-  debug: true, // Temporarily enable debug mode to see what's happening
 };
 
 const handler = NextAuth(opts);

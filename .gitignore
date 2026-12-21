@@ -2,7 +2,6 @@
 
 # ignore generated prisma schema
 app/generated
-webhook-forwarder/node_modules
 
 # dependencies
 /node_modules

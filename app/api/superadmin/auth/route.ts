@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { timingSafeEqual } from 'crypto';
 import { getServerSession } from 'next-auth';
 import { prisma } from '@/lib/prisma';
 import { opts } from '@/app/api/auth/[...nextauth]/route';
@@ -6,8 +7,7 @@ import { logUserEvent, AuditLogEventType } from '@/lib/auditLogger';
 import { withRateLimit } from '@/lib/rateLimit';
 
 export async function POST(request: NextRequest) {
-  // Get IP address for rate limiting (using forwarded header or direct IP)
-  const ip = request.headers.get('x-forwarded-for') || 'unknown_ip';
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown_ip';
 
   // Apply rate limiting with a strict window - only 3 attempts every 5 minutes
   return withRateLimit(
@@ -42,7 +42,11 @@ export async function POST(request: NextRequest) {
         }
 
         // Check if the password matches
-        if (password !== superAdminPassword) {
+        if (
+          typeof password !== 'string' ||
+          Buffer.byteLength(password) !== Buffer.byteLength(superAdminPassword) ||
+          !timingSafeEqual(Buffer.from(password), Buffer.from(superAdminPassword))
+        ) {
           return NextResponse.json({ error: 'Invalid password' }, { status: 403 });
         }
 

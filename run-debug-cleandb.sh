@@ -12,7 +12,7 @@ check_docker() {
 
 # Check if required ports are available (after Docker shutdown)
 check_ports() {
-  local ports="5432 6379"  # PostgreSQL and Redis
+  local ports="5432"
   local failed_ports=""
   
   for port in $ports; do
@@ -30,7 +30,7 @@ check_ports() {
     echo "Then try again."
     exit 1
   fi
-  echo "✅ Required ports (5432, 6379) are available"
+  echo "✅ Required port 5432 is available"
 }
 
 # Check Docker status first

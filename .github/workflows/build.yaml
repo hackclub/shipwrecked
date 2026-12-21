@@ -27,40 +27,17 @@ jobs:
       - if: matrix.check == 'audit'
         run: bun audit
 
-  images:
-    name: Build (${{ matrix.service }})
+  image:
+    name: Build image
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - service: web
-            dockerfile: Dockerfile
-            port: 9991
-            path: /api/health/live
-          - service: webhook
-            dockerfile: webhook-forwarder/Dockerfile
-            port: 3003
-            path: /
-          - service: pipelines
-            dockerfile: pipelines/Dockerfile
     steps:
       - uses: actions/checkout@v7
-      - run: docker build --pull -f '${{ matrix.dockerfile }}' -t shipwrecked-test .
+      - run: docker build --pull -t shipwrecked-test .
       - name: Smoke test HTTP
-        if: matrix.service != 'pipelines'
-        env:
-          PORT: ${{ matrix.port }}
-          HEALTH_PATH: ${{ matrix.path }}
         run: |
-          docker run -d --name smoke -p "127.0.0.1:$PORT:$PORT" shipwrecked-test
-          trap 'docker logs smoke; docker rm -f smoke' EXIT
-          curl --fail --retry 20 --retry-delay 2 --retry-all-errors "http://127.0.0.1:$PORT$HEALTH_PATH"
-      - name: Audit Python dependencies
-        if: matrix.service == 'pipelines'
-        run: |
-          docker run --rm --entrypoint /bin/sh shipwrecked-test -c \
-            '/opt/venv/bin/pip install --no-cache-dir pip-audit && /opt/venv/bin/pip-audit -r /tmp/requirements.txt'
+          docker run -d --name smoke -p 127.0.0.1:9991:9991 shipwrecked-test
+          trap "docker logs smoke; docker rm -f smoke" EXIT
+          curl --fail --retry 20 --retry-delay 2 --retry-all-errors http://127.0.0.1:9991/api/health/live
 
   tests:
     name: Tests

@@ -1,19 +1,19 @@
-import { redis } from './redis';
+import { cache } from '@/lib/cache';
 
 export interface RateLimitConfig {
   window: number; // Time window in seconds
   maxRequests: number; // Maximum requests allowed in the window
-  keyPrefix?: string; // Optional prefix for Redis keys
+  keyPrefix?: string; // Optional prefix for cache keys
 }
 
 export async function checkRateLimit(
   config: RateLimitConfig,
 ): Promise<{ limited: boolean; remaining: number }> {
   const key = config.keyPrefix || 'rate_limit:global';
-  const current = await redis.incr(key);
+  const current = await cache.incr(key);
 
   if (current === 1) {
-    await redis.expire(key, config.window);
+    await cache.expire(key, config.window);
   }
 
   const remaining = Math.max(0, config.maxRequests - current);
@@ -48,11 +48,11 @@ export async function withRateLimit(
     }
 
     return handler();
-  } catch (redisError) {
-    // If Redis is unavailable, fail the request to prevent abuse
+  } catch (cacheError) {
+    // If the cache is unavailable, fail the request to prevent abuse
     console.error(
-      'Rate limiting failed due to Redis error:',
-      redisError instanceof Error ? redisError.message : String(redisError),
+      'Rate limiting failed due to cache error:',
+      cacheError instanceof Error ? cacheError.message : String(cacheError),
     );
     return new Response(
       JSON.stringify({

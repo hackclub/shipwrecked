@@ -21,7 +21,7 @@ Before Shipwrecked, participants earn their spot through "The Bay" - a 3-month o
 ## Local Development
 
 ### Prerequisites
-- Bun 1.4.3 (the version in `package.json`)
+- Bun
 - Docker with the Compose plugin (`docker compose`)
 - Environment configuration (see below)
 
@@ -75,8 +75,7 @@ This feature is particularly useful for:
 
 ### Package manager and checks
 
-Run commands from the repository root. The web app and `webhook-forwarder` share
-one Bun workspace and `bun.lock`; commit that lockfile after dependency updates.
+Run commands from the repository root and commit `bun.lock` after dependency updates.
 
 ```sh
 bun install --frozen-lockfile
@@ -108,7 +107,7 @@ We provide two simple scripts for local development:
    ./run-debug.sh
    ```
    This script:
-   - Starts PostgreSQL and Redis in Docker containers
+   - Starts PostgreSQL in a Docker container
    - Sets up Prisma with the database
    - Runs migrations
    - Starts the Next.js development server on your host machine
@@ -125,11 +124,7 @@ That's it! Your development environment will be running and accessible at http:/
 
 ## Deployment
 
-### Staging Environment
-- Code that lands on the `main` branch is automatically deployed to https://shipwrecked-staging.hackclub.com
-- For access details, see #shipwrecked-hq in Hack Club Slack
-
-
+Production runs on Orchard from the `Dockerfile`, and every push to `main` redeploys it.
 
 ## Contributing Guidelines
 

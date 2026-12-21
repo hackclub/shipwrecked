@@ -12,7 +12,7 @@ check_docker() {
 
 # Check if required ports are available (after Docker shutdown)
 check_ports() {
-  local ports="5432 6379"  # PostgreSQL and Redis
+  local ports="5432"
   local failed_ports=""
   
   for port in $ports; do
@@ -30,7 +30,7 @@ check_ports() {
     echo "Then try again."
     exit 1
   fi
-  echo "✅ Required ports (5432, 6379) are available"
+  echo "✅ Required port 5432 is available"
 }
 
 # Check Docker status first
@@ -55,15 +55,6 @@ for i in {1..10}; do
     break
   fi
   echo "Waiting for PostgreSQL to be ready... ($i/10)"
-  sleep 1
-done
-
-# Wait for Redis to be ready
-for i in {1..5}; do
-  if docker compose -f docker-compose-local-debug.yaml exec redis redis-cli ping > /dev/null 2>&1; then
-    break
-  fi
-  echo "Waiting for Redis to be ready... ($i/5)"
   sleep 1
 done
 

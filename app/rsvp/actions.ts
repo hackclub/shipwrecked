@@ -53,16 +53,7 @@ async function isEmailRSVPed(email: string): Promise<boolean> {
  */
 async function getClientIP(): Promise<string> {
   const headersList = await headers();
-  const forwardedFor = headersList.get('x-forwarded-for');
-  if (forwardedFor) {
-    // Get the first IP in the list (client IP)
-    return forwardedFor.split(',')[0].trim();
-  }
-  const realIP = headersList.get('x-real-ip');
-  if (realIP) {
-    return realIP;
-  }
-  return 'unknown';
+  return headersList.get('cf-connecting-ip') || 'unknown';
 }
 
 function sanitizeEmail(email: string): string {
