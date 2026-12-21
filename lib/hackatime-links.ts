@@ -129,30 +129,3 @@ export async function getHackatimeProjectLinks(projectID: string) {
     throw error;
   }
 }
-
-/**
- * Get the total raw hours for a project by summing all linked Hackatime projects
- */
-async function getProjectTotalRawHours(projectID: string): Promise<number> {
-  try {
-    // Get all linked Hackatime projects
-    const links = await prisma.hackatimeProjectLink.findMany({
-      where: { projectID },
-      select: { rawHours: true, hoursOverride: true },
-    });
-
-    // Sum up the hours, using hoursOverride if available for each link
-    const totalRawHours = links.reduce((sum, link) => {
-      const effectiveHours =
-        link.hoursOverride !== undefined && link.hoursOverride !== null
-          ? link.hoursOverride
-          : link.rawHours;
-      return sum + effectiveHours;
-    }, 0);
-
-    return totalRawHours;
-  } catch (error) {
-    console.error(`Error calculating project total hours:`, error);
-    throw error;
-  }
-}

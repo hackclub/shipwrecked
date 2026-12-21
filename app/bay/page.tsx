@@ -167,7 +167,6 @@ function ProjectDetail({
   setProjects: React.Dispatch<React.SetStateAction<ProjectType[]>>;
 }): ReactElement {
   const { isReviewMode } = useReviewMode();
-  const { data: session } = useSession();
   const [projectFlags, setProjectFlags] = useState<ProjectFlags>({
     shipped: !!project.shipped,
     viral: !!project.viral,
@@ -259,7 +258,6 @@ function ProjectDetail({
   };
 
   // Track the current flag changes from the editor
-  const [, setCurrentEditorFlags] = useState<ProjectFlags>(projectFlags);
 
   // console.log(`ProjectDetail rendering: ${project.name}, hours=${projectHours}, viral=${project.viral}, shipped=${project.shipped}`);
 
@@ -538,7 +536,7 @@ export function BayWithReviewMode({
   // Track if we've loaded projects for this user
   const [loadedForUserId, setLoadedForUserId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [toastType, setToastType] = useState<'success' | 'error' | 'info' | 'warning'>('info');
+  const [toastType] = useState<'success' | 'error' | 'info' | 'warning'>('info');
   const [, setTotalHours] = useState<number>(0);
   const [isProjectCreateModalOpen, setIsProjectCreateModalOpen] = useState<boolean>(false);
   const [isProjectEditModalOpen, setIsProjectEditModalOpen] = useState<boolean>(false);

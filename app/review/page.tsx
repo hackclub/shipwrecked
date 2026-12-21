@@ -24,11 +24,6 @@ const glowStyles = `
   }
 `;
 
-// Constants for the 60-hour goal calculation
-const TOTAL_HOURS_GOAL = 60;
-const MAX_HOURS_PER_PROJECT = 15;
-const GOAL_COMPLETION_MIN_HOURS = 40; // Minimum project owner hours to be in "goal completing" range
-
 const MDXShippedApproval = lazy(() => import('./review-guidelines/shipped-approval.mdx'));
 const MDXViralApproval = lazy(() => import('./review-guidelines/viral-approval.mdx'));
 const MDXShipUpdateApproval = lazy(() => import('./review-guidelines/ship-update-approval.mdx'));

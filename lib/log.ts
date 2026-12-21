@@ -5,5 +5,5 @@ export function clean(value: unknown): string {
       : typeof value === 'string'
         ? value
         : JSON.stringify(value);
-  return String(text).replace(/[\r\n]+/g, ' ');
+  return String(text).replace(/\n|\r/g, '');
 }
