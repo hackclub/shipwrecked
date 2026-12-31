@@ -6,7 +6,7 @@ import { thumbs } from '@dicebear/collection';
 
 // NextAuth 4 still declares Nodemailer 7 as a peer. Verify the actual SMTP
 // integration against the patched Nodemailer major without sending real mail.
-test('NextAuth email provider sends through Nodemailer 10', async () => {
+test('NextAuth email provider sends through Nodemailer 11', async () => {
   let message = '';
   const server = createServer((socket) => {
     let buffer = '';
